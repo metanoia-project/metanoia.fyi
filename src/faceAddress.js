@@ -1,0 +1,1 @@
+export const FACE_ADDRESS = '0xD7da6bE4D32cdFdf4889874Dd9C5ef982B16dCD2';

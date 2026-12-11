@@ -1,0 +1,8 @@
+name = "metanoia-warehouse"
+main = "warehouse/src/index.js"
+compatibility_date = "2026-11-06"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "metanoia-world"
+database_id = "1f0957e4-b722-4fd5-b19e-f0a526883ad8"

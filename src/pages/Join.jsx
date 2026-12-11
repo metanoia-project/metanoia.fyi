@@ -1,39 +1,28 @@
-import { useEffect, useRef, useState } from 'react';
-import { useWeb3Auth, useWeb3AuthConnect, useWeb3AuthDisconnect } from '@web3auth/modal/react';
-import { useAccount, useWalletClient } from 'wagmi';
-import { Link, Navigate } from 'react-router-dom';
-import { paint } from '../avatar.js';
-import { FACE_EXPLORER, readFaceId, readTokenImage } from '../faceChain.js';
-import { dropFace } from '../mintFace.js';
-import { getAvatar, getUsername, parseUsername, patchProfile, setUsername } from '../username.js';
-
-function FacePreview({ traits }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    if (ref.current && traits) paint(ref.current, traits);
-  }, [traits]);
-  return <canvas ref={ref} className="avatar-canvas" width="512" height="512" />;
-}
+import { useEffect, useState } from 'react';
+import { AUTH_CONNECTION, WALLET_CONNECTORS } from '@web3auth/modal';
+import { useWeb3Auth, useWeb3AuthConnect } from '@web3auth/modal/react';
+import { useAccount } from 'wagmi';
+import { Navigate } from 'react-router-dom';
+import { readFaceId } from '../faceChain.js';
+import { isFounder } from '../dao.js';
+import { getRole } from '../roles.js';
+import { getUsername, parseUsername, patchProfile, setUsername } from '../username.js';
 
 export default function Join() {
-  const { connect, loading, isConnected, error } = useWeb3AuthConnect();
-  const { disconnect } = useWeb3AuthDisconnect();
-  const { web3Auth } = useWeb3Auth();
+  const { connectTo, loading, isConnected, error } = useWeb3AuthConnect();
+  const { isInitialized, initError, status } = useWeb3Auth();
   const { address } = useAccount();
-  const { data: walletClient } = useWalletClient();
   const [saved, setSaved] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [email, setEmail] = useState('');
   const [draft, setDraft] = useState('');
   const [formError, setFormError] = useState('');
   const [chainId, setChainId] = useState(undefined);
-  const [tokenImage, setTokenImage] = useState(null);
-  const [busy, setBusy] = useState(false);
 
   const username =
     address && saved?.address === address.toLowerCase()
       ? saved.username
       : getUsername(address);
-  const avatar = getAvatar(address);
-  const tokenId = chainId;
 
   useEffect(() => {
     if (!address) return undefined;
@@ -41,12 +30,7 @@ export default function Join() {
     readFaceId(address)
       .then((id) => {
         if (!live) return;
-        if (id) {
-          patchProfile(address, { tokenId: id });
-          readTokenImage(id).then((image) => {
-            if (live) setTokenImage(image);
-          });
-        }
+        if (id) patchProfile(address, { tokenId: id });
         setChainId(id);
       })
       .catch(() => {
@@ -58,17 +42,91 @@ export default function Join() {
   }, [address]);
 
   if (!isConnected) {
+    const waiting = loading || busy;
+    const login = (connector, params) => {
+      setBusy(true);
+      const pending = params === undefined ? connectTo(connector) : connectTo(connector, params);
+      Promise.resolve(pending).finally(() => setBusy(false));
+    };
+    const loginAuth = (authConnection, extraLoginOptions) => {
+      login(WALLET_CONNECTORS.AUTH, { authConnection, extraLoginOptions });
+    };
+
     return (
       <main className="screen">
-        <button className="join" type="button" onClick={() => connect()} disabled={loading}>
-          {loading ? '…' : 'Join'}
-        </button>
-        {error ? <p className="soon">{error.message || String(error)}</p> : null}
+        <form
+          className="auth"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const login_hint = email.trim();
+            if (!login_hint) return;
+            loginAuth(AUTH_CONNECTION.EMAIL_PASSWORDLESS, { login_hint });
+          }}
+        >
+          <label className="auth-field">
+            Email
+            <input
+              className="auth-input"
+              name="email"
+              type="email"
+              autoComplete="email"
+              value={email}
+              disabled={waiting}
+              onChange={(event) => setEmail(event.target.value)}
+            />
+          </label>
+          <button className="auth-primary" type="submit" disabled={waiting || !isInitialized}>
+            {waiting ? 'Connecting...' : 'Login with Email'}
+          </button>
+          <div className="auth-social">
+            <button
+              className="auth-secondary"
+              type="button"
+              disabled={waiting || !isInitialized}
+              onClick={() => loginAuth(AUTH_CONNECTION.GOOGLE)}
+            >
+              Login with Google
+            </button>
+            <button
+              className="auth-secondary"
+              type="button"
+              disabled={waiting || !isInitialized}
+              onClick={() => loginAuth(AUTH_CONNECTION.APPLE)}
+            >
+              Login with Apple
+            </button>
+            <button
+              className="auth-secondary"
+              type="button"
+              disabled={waiting || !isInitialized}
+              onClick={() => loginAuth(AUTH_CONNECTION.TWITTER)}
+            >
+              Login with X
+            </button>
+            <button
+              className="auth-secondary"
+              type="button"
+              disabled={waiting || !isInitialized}
+              onClick={() => login(WALLET_CONNECTORS.METAMASK)}
+            >
+              Login with MetaMask
+            </button>
+          </div>
+          {formError ? <p className="auth-error">{formError}</p> : null}
+          {initError ? <p className="auth-error">{initError.message || String(initError)}</p> : null}
+          {error ? (
+            <p className="auth-error">
+              {/invalid auth connection/i.test(error.message || '')
+                ? 'This login is not enabled on the Embedded Wallets dashboard. Turn it on under Social Connections, then try again.'
+                : error.message || String(error)}
+            </p>
+          ) : null}
+        </form>
       </main>
     );
   }
 
-  if (!address) {
+  if (!address || status === 'connecting' || status === 'authorizing') {
     return (
       <main className="screen">
         <p className="soon">…</p>
@@ -125,54 +183,8 @@ export default function Join() {
     );
   }
 
-  if (!tokenId) {
-    return <Navigate to="/face" replace />;
-  }
-
-  return (
-    <main className="studio">
-      <div className="joined">
-        {tokenImage ? (
-          <img className="avatar-canvas" src={tokenImage} alt="" />
-        ) : avatar ? (
-          <FacePreview traits={avatar} />
-        ) : (
-          <img className="avatar-canvas" src={`/nft/${tokenId}.png`} alt="" />
-        )}
-        <p className="soon">{username}</p>
-        <p className="soon">face #{tokenId}</p>
-        <a className="soon" href={`${FACE_EXPLORER}/${tokenId}`} target="_blank" rel="noreferrer">
-          Basescan
-        </a>
-        <p className="soon">{address}</p>
-        {formError ? <p className="soon">{formError}</p> : null}
-        <button
-          className="join"
-          type="button"
-          disabled={busy}
-          onClick={async () => {
-            setBusy(true);
-            setFormError('');
-            try {
-              await dropFace({ web3Auth, walletClient, address, tokenId });
-              patchProfile(address, { tokenId: null, avatar: getAvatar(address) });
-              setTokenImage(null);
-              setChainId(null);
-            } catch (e) {
-              setFormError(e.message || String(e));
-              setBusy(false);
-            }
-          }}
-        >
-          {busy ? '…' : 'Drop this face'}
-        </button>
-        <button className="join" type="button" onClick={() => disconnect()}>
-          Leave
-        </button>
-        <Link className="join" to="/">
-          Home
-        </Link>
-      </div>
-    </main>
-  );
+  if (isFounder(address)) return <Navigate to="/" replace />;
+  if (!chainId) return <Navigate to="/face" replace />;
+  if (!getRole(address)) return <Navigate to="/role" replace />;
+  return <Navigate to="/" replace />;
 }
