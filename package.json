@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "warehouse": "wrangler dev",
+    "warehouse:deploy": "wrangler deploy"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.90.2",
@@ -17,6 +19,7 @@
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.5.2",
-    "vite": "^6.3.5"
+    "vite": "^6.3.5",
+    "wrangler": "^4.158.0"
   }
 }

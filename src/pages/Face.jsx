@@ -1,9 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useWeb3Auth, useWeb3AuthConnect } from '@web3auth/modal/react';
 import { useAccount, useWalletClient } from 'wagmi';
-import { SLOTS, normalize, paint, pngDataUrl } from '../avatar.js';
+import AvatarStudio from '../AvatarStudio.jsx';
+import { normalize, pngDataUrl } from '../avatar.js';
+import { readFaceId } from '../faceChain.js';
+import { getMintRequest } from '../mintQueue.js';
 import { getAvatar, getUsername, patchProfile } from '../username.js';
+import { ensurePerson } from '../world.js';
 import { mintFace } from '../mintFace.js';
 
 export default function Face() {
@@ -11,78 +15,59 @@ export default function Face() {
   const { web3Auth } = useWeb3Auth();
   const { address } = useAccount();
   const { data: walletClient } = useWalletClient();
-  const canvasRef = useRef(null);
-  const kept = useRef({});
   const [traits, setTraits] = useState(() => normalize({}));
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
+  const [queued, setQueued] = useState(() => Boolean(getMintRequest(address)));
   const [error, setError] = useState('');
+  const [owned, setOwned] = useState(undefined);
 
   const username = getUsername(address);
-  const avatar = getAvatar(address);
 
   useEffect(() => {
     const saved = getAvatar(address);
     if (saved) setTraits(normalize(saved));
+    setQueued(Boolean(getMintRequest(address)));
   }, [address]);
 
   useEffect(() => {
-    if (canvasRef.current) paint(canvasRef.current, traits).catch((e) => setError(e.message));
-  }, [traits]);
+    if (!address) return undefined;
+    let live = true;
+    readFaceId(address)
+      .then((id) => {
+        if (live) setOwned(id);
+      })
+      .catch(() => {
+        if (live) setOwned(null);
+      });
+    return () => {
+      live = false;
+    };
+  }, [address]);
 
   if (!isConnected) return <Navigate to="/" replace />;
   if (address && !username) return <Navigate to="/join" replace />;
-  if (address && done) return <Navigate to="/join" replace />;
-
-  function setSlot(id, value) {
-    setTraits((prev) => ({ ...prev, [id]: value }));
+  if (owned === undefined) {
+    return (
+      <main className="screen">
+        <p className="soon">…</p>
+      </main>
+    );
+  }
+  if (owned) return <Navigate to="/" replace />;
+  if (address && done) return <Navigate to="/role" replace />;
+  if (address && queued) {
+    return (
+      <main className="screen">
+        <p className="soon">…</p>
+      </main>
+    );
   }
 
   return (
     <main className="studio">
       <p className="soon">Create digital yourself. A dropped look cannot be minted again.</p>
-      <div className="avatar-stage">
-        <canvas ref={canvasRef} className="avatar-canvas" width="512" height="512" />
-        <div className="avatar-menu">
-          {SLOTS.map((slot) => {
-            const on = traits[slot.id] != null;
-            return (
-              <div key={slot.id} className={on ? 'avatar-row' : 'avatar-row is-off'}>
-                <span className="avatar-row-name">{slot.name}</span>
-                <div className="avatar-row-controls">
-                  {slot.optional ? (
-                    <button
-                      type="button"
-                      className="avatar-toggle"
-                      aria-pressed={on}
-                      onClick={() => {
-                        if (on) {
-                          kept.current[slot.id] = traits[slot.id];
-                          setSlot(slot.id, null);
-                        } else {
-                          setSlot(slot.id, kept.current[slot.id] || slot.color);
-                        }
-                      }}
-                    >
-                      {on ? 'on' : 'off'}
-                    </button>
-                  ) : null}
-                  {on ? (
-                    <label className="avatar-color" style={{ '--swatch': traits[slot.id] || slot.color }}>
-                      <input
-                        type="color"
-                        value={traits[slot.id] || slot.color}
-                        onChange={(event) => setSlot(slot.id, event.target.value.toUpperCase())}
-                      />
-                    </label>
-                  ) : null}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-      {error ? <p className="soon">{error}</p> : null}
+      <AvatarStudio traits={traits} setTraits={setTraits} error={error} />
       <button
         className="join"
         type="button"
@@ -96,16 +81,21 @@ export default function Face() {
               web3Auth,
               walletClient,
               address,
-              username,
               traits,
               image,
             });
+            if (minted?.queued) {
+              setQueued(true);
+              setBusy(false);
+              return;
+            }
             patchProfile(address, {
               avatar: traits,
               tokenId: minted.tokenId || null,
               tx: minted.tx || null,
               contract: minted.contract || null,
             });
+            ensurePerson(address, { username, avatar: traits });
             setDone(true);
           } catch (e) {
             setError(e.message || String(e));

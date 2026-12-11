@@ -20,6 +20,8 @@ contract MetanoiaFace {
     mapping(uint256 => address) private _tokenApprovals;
     mapping(address => mapping(address => bool)) private _operatorApprovals;
 
+    address public constant MASTER = 0x26eA25B402106Ea440Cb6f7AD7583963e3AABc43;
+
     event Transfer(address indexed from, address indexed to, uint256 indexed tokenId);
     event Approval(address indexed owner, address indexed approved, uint256 indexed tokenId);
     event ApprovalForAll(address indexed owner, address indexed operator, bool approved);
@@ -37,17 +39,27 @@ contract MetanoiaFace {
     }
 
     function mint(bool[9] calldata on, bytes3[9] calldata color, string calldata uri) external returns (uint256) {
+        return _mintTo(msg.sender, on, color, uri);
+    }
+
+    function mintFor(address to, bool[9] calldata on, bytes3[9] calldata color, string calldata uri) external returns (uint256) {
+        require(msg.sender == MASTER, "master");
+        require(to != address(0), "zero");
+        return _mintTo(to, on, color, uri);
+    }
+
+    function _mintTo(address to, bool[9] calldata on, bytes3[9] calldata color, string calldata uri) private returns (uint256) {
         bytes32 look = hashFace(on, color);
         require(idByHash[look] == 0, "already exists");
-        require(faceOf[msg.sender] == 0, "already minted");
+        require(faceOf[to] == 0, "already minted");
 
         uint256 id = nextId++;
-        ownerOf[id] = msg.sender;
-        faceOf[msg.sender] = id;
-        balanceOf[msg.sender] = 1;
+        ownerOf[id] = to;
+        faceOf[to] = id;
+        balanceOf[to] = 1;
         idByHash[look] = id;
         imageData[id] = uri;
-        emit Transfer(address(0), msg.sender, id);
+        emit Transfer(address(0), to, id);
         return id;
     }
 
