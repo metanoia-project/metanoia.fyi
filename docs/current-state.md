@@ -23,6 +23,8 @@
 
 ## Страницы (`src/pages`)
 
+Что из этого остаётся в MVP и как переименовывается: [ADR 0007](decisions/0007-mvp-pages-compass.md).
+
 | Маршрут | Страница | Данные |
 |---|---|---|
 | `/`, `/u/:address` | Index: дом участника, инвентарь, посты | localStorage + warehouse |
