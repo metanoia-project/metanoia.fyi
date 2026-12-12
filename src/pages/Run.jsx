@@ -26,7 +26,7 @@ function Card() {
   const run = useMemo(() => getRun(id), [id, nonce]);
   const key = address ? address.toLowerCase() : '';
 
-  if (!run) return <Navigate to="/runs" replace />;
+  if (!run) return <Navigate to="/projects" replace />;
 
   const mine = run.funders.find((row) => row.address === key);
   const got = fundedTotal(run);
@@ -213,7 +213,7 @@ function Card() {
         </button>
       ) : null}
       <p className="soon">{run.status} · escrow USDC</p>
-      <Link className="join" to="/runs">
+      <Link className="join" to="/projects">
         Runs
       </Link>
     </main>

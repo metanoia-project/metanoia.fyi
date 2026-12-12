@@ -190,7 +190,7 @@ export default function Index() {
       </main>
     );
   }
-  if (self && !chainId && !founder) return <Navigate to="/face" replace />;
+  if (self && !chainId && !founder) return <Navigate to="/avatar" replace />;
   const role = getRole(address);
   if (self && !role && !founder) return <Navigate to="/role" replace />;
 

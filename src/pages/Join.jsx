@@ -184,7 +184,7 @@ export default function Join() {
   }
 
   if (isFounder(address)) return <Navigate to="/" replace />;
-  if (!chainId) return <Navigate to="/face" replace />;
+  if (!chainId) return <Navigate to="/avatar" replace />;
   if (!getRole(address)) return <Navigate to="/role" replace />;
   return <Navigate to="/" replace />;
 }

@@ -68,6 +68,6 @@ export default function MemberGate({ children }) {
       </main>
     );
   }
-  if (!faceId) return <Navigate to="/face" replace />;
+  if (!faceId) return <Navigate to="/avatar" replace />;
   return children;
 }

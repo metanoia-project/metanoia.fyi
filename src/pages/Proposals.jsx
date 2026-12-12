@@ -16,7 +16,7 @@ function List() {
           const status = statusOf(proposal, members);
           return (
             <li key={proposal.id}>
-              <Link className="proposal-row" to={`/proposals/${proposal.id}`}>
+              <Link className="proposal-row" to={`/vote/${proposal.id}`}>
                 <span>{proposal.title}</span>
                 <span className="soon">
                   {status} · For {counts.for} · Against {counts.against}

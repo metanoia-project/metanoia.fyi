@@ -1,39 +1,47 @@
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import { useWeb3AuthDisconnect } from '@web3auth/modal/react';
 import { useAccount } from 'wagmi';
-import { isFounder } from './dao.js';
+import { SECTIONS, sectionOf } from './sections.js';
 import WalletBar from './WalletBar.jsx';
 
-const LINKS = [
-  { to: '/', label: 'Home' },
-  { to: '/square', label: 'Square' },
-  { to: '/market', label: 'Market' },
-  { to: '/inhabitants', label: 'Inhabitants' },
-];
+function linkClass({ isActive }) {
+  return isActive ? 'join is-active' : 'join';
+}
 
 export default function Nav() {
-  const { address } = useAccount();
+  const { pathname } = useLocation();
+  const { isConnected } = useAccount();
   const { disconnect } = useWeb3AuthDisconnect();
-  const links = isFounder(address) ? [...LINKS, { to: '/roles', label: 'Roles' }] : LINKS;
+  const current = sectionOf(pathname);
 
   return (
     <>
       <nav className="dao-nav">
-        {links.map((link) => (
+        {SECTIONS.map((section) => (
           <NavLink
-            key={link.to}
-            className={({ isActive }) => (isActive ? 'join is-active' : 'join')}
-            to={link.to}
-            end={link.to === '/'}
+            key={section.id}
+            className={() => linkClass({ isActive: current?.id === section.id })}
+            to={section.pages[0].path}
           >
-            {link.label}
+            {section.label}
           </NavLink>
         ))}
-        <button className="join" type="button" onClick={() => disconnect()}>
-          Leave
-        </button>
+        {isConnected && (
+          <button className="join" type="button" onClick={() => disconnect()}>
+            Leave
+          </button>
+        )}
       </nav>
-      <WalletBar />
+      {current && (
+        <nav className="dao-subnav">
+          {current.pages.map((page) => (
+            <NavLink key={page.path} className={linkClass} to={page.path} end>
+              {page.label}
+            </NavLink>
+          ))}
+        </nav>
+      )}
+      {isConnected && <WalletBar />}
     </>
   );
 }

@@ -17,7 +17,7 @@ function Form() {
   const [created, setCreated] = useState(null);
   const [error, setError] = useState('');
 
-  if (created) return <Navigate to={`/runs/${created}`} replace />;
+  if (created) return <Navigate to={`/projects/${created}`} replace />;
 
   return (
     <main className="cabinet">

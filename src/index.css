@@ -1171,3 +1171,24 @@ html.theme-light .market-yes,
 html.theme-light .market-no {
   border-color: #000;
 }
+
+.dao-subnav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 18px;
+}
+
+.dao-subnav .join {
+  font-size: 11px;
+  opacity: 0.6;
+}
+
+.under-construction {
+  padding: 12px 20px;
+  border: 1px dashed currentColor;
+  font-size: 13px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}

@@ -22,7 +22,7 @@ function Card() {
   const [deleted, setDeleted] = useState(false);
   const proposal = useMemo(() => getProposal(id), [id, nonce]);
 
-  if (deleted || !proposal) return <Navigate to="/proposals" replace />;
+  if (deleted || !proposal) return <Navigate to="/vote" replace />;
 
   const counts = tally(proposal);
   const status = statusOf(proposal, members ?? 0);
@@ -122,7 +122,7 @@ function Card() {
           Delete
         </button>
       ) : null}
-      <Link className="join" to="/proposals">
+      <Link className="join" to="/vote">
         Proposals
       </Link>
     </main>

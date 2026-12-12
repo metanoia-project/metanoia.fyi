@@ -9,13 +9,13 @@ function List() {
   return (
     <main className="cabinet">
       <Nav />
-      <Link className="join" to="/runs/new">
+      <Link className="join" to="/projects/new">
         Run
       </Link>
       <ul className="proposal-list">
         {rows.map((run) => (
           <li key={run.id}>
-            <Link className="proposal-row" to={`/runs/${run.id}`}>
+            <Link className="proposal-row" to={`/projects/${run.id}`}>
               <span>{run.model}</span>
               <span className="soon">
                 {run.kind} · {fundedTotal(run)}/{run.runSize} · {run.unitPrice} USDC
