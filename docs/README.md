@@ -12,7 +12,7 @@
 | [current-state.md](current-state.md) | Что уже есть в коде на 12.12.2026 |
 | [open-questions.md](open-questions.md) | Вопросы, по которым нужно принять решение |
 | [backlog.md](backlog.md) | Задачи по этапам |
-| [decisions/](decisions/) | Журнал принятых решений (ADR) |
+| [decisions/](decisions/) | Журнал принятых решений (ADR). Всё публично: [0006](decisions/0006-public-by-default.md) |
 
 ## Как пользоваться
 
