@@ -23,6 +23,8 @@
 
 ## Страницы (`src/pages`)
 
+Что из этого остаётся в MVP и как переименовывается: [ADR 0007](decisions/0007-site-sections-and-pages.md).
+
 | Маршрут | Страница | Данные |
 |---|---|---|
 | `/`, `/u/:address` | Index: дом участника, инвентарь, посты | localStorage + warehouse |
