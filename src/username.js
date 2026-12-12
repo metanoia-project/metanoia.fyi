@@ -1,3 +1,5 @@
+import { ensurePerson } from './world.js';
+
 const KEY = 'metanoia.profiles';
 
 function readAll() {
@@ -15,6 +17,13 @@ function addressKey(address) {
 export function getProfile(address) {
   if (!address) return null;
   return readAll()[addressKey(address)] || null;
+}
+
+export function listProfiles() {
+  return Object.entries(readAll()).map(([address, profile]) => ({
+    address,
+    ...profile,
+  }));
 }
 
 export function patchProfile(address, patch) {
@@ -36,6 +45,7 @@ export function setUsername(address, username) {
     username,
     createdAt: prev?.createdAt || Date.now(),
   });
+  ensurePerson(address, { username, avatar: prev?.avatar });
 }
 
 export function getAvatar(address) {
