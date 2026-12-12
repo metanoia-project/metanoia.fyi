@@ -9,6 +9,7 @@ const LINKS = [
   { to: '/square', label: 'Square' },
   { to: '/market', label: 'Market' },
   { to: '/inhabitants', label: 'Inhabitants' },
+  { to: '/roadmap', label: 'Roadmap' },
 ];
 
 export default function Nav() {

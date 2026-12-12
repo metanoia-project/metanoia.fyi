@@ -19,6 +19,7 @@ import Task from './pages/Task.jsx';
 import Runs from './pages/Runs.jsx';
 import RunNew from './pages/RunNew.jsx';
 import Run from './pages/Run.jsx';
+import Roadmap from './pages/Roadmap.jsx';
 
 export default function App() {
   return (
@@ -45,6 +46,7 @@ export default function App() {
       <Route path="/proposals/:id" element={<Proposal />} />
       <Route path="/propose" element={<Propose />} />
       <Route path="/treasury" element={<Treasury />} />
+      <Route path="/roadmap" element={<Roadmap />} />
     </Routes>
     </>
   );
