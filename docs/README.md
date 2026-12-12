@@ -12,7 +12,7 @@
 | [current-state.md](current-state.md) | Что уже есть в коде на 12.12.2026 |
 | [open-questions.md](open-questions.md) | Вопросы, по которым нужно принять решение |
 | [backlog.md](backlog.md) | Задачи по этапам |
-| [decisions/](decisions/) | Журнал принятых решений (ADR). Всё публично: [0006](decisions/0006-public-by-default.md). Страницы MVP: [0007](decisions/0007-mvp-pages-compass.md) |
+| [decisions/](decisions/) | Журнал принятых решений (ADR). Всё публично: [0006](decisions/0006-public-by-default.md). Страницы MVP: [0007](decisions/0007-site-sections-and-pages.md) |
 
 ## Как пользоваться
 
