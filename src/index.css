@@ -1175,3 +1175,21 @@ html.theme-light .market-yes,
 html.theme-light .market-no {
   border-color: #000;
 }
+
+.roadmap-group {
+  margin-top: 24px;
+  font-size: 14px;
+  font-weight: 500;
+  opacity: 1;
+}
+
+.roadmap-meta {
+  font-size: 12px;
+  opacity: 0.9;
+}
+
+.roadmap-title {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.4;
+}

@@ -16,25 +16,25 @@ export default function Roadmap() {
     <main className="cabinet">
       <Nav />
       <h1 className="home-section">Roadmap</h1>
-      <p className="soon">Open tasks and decisions of the DAO</p>
+      <p className="soon roadmap-meta">Open tasks and decisions of the DAO</p>
       {error ? <p className="soon">Could not load tasks: {error}</p> : null}
       {!groups && !error ? <p className="soon">Loading…</p> : null}
       {groups?.map((group) => {
         const done = group.rows.filter((row) => row.state === 'closed').length;
         return (
           <section key={group.label}>
-            <h2 className="home-section">
+            <h2 className="home-section roadmap-group">
               {group.title} · {done}/{group.rows.length}
             </h2>
             <ul className="proposal-list">
               {group.rows.map((row) => (
                 <li key={row.number}>
                   <a className="proposal-row" href={row.url} target="_blank" rel="noreferrer">
-                    <span>
+                    <span className="roadmap-title">
                       {row.state === 'closed' ? '✓ ' : ''}
                       {row.title}
                     </span>
-                    <span className="soon">
+                    <span className="soon roadmap-meta">
                       #{row.number} · {row.state === 'closed' ? 'done' : 'open'}
                       {row.comments ? ` · ${row.comments} comments` : ''}
                     </span>
