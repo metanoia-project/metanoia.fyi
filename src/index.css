@@ -613,6 +613,10 @@ html.theme-light .avatar-row {
   border-color: rgba(0, 0, 0, 0.35);
 }
 
+html.theme-light .proposal-row {
+  color: #000;
+}
+
 html.theme-light .avatar-canvas {
   background: #fff;
 }
