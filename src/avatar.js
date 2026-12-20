@@ -50,6 +50,7 @@ export const PALETTES = {
   ],
   shirt: [
     '#111111',
+    '#F5F5F5',
     '#F4EBD7',
     '#B81D4A',
     '#E4572E',
@@ -65,6 +66,7 @@ export const PALETTES = {
   denim: ['#0A2F5C', '#1B365D', '#3D5A80', '#6B8BB2', '#9BB0C9', '#1A1A1A'],
   pants: ['#111111', '#B81D4A', '#0F7A5A', '#1E4FA0', '#E4572E', '#F4EBD7'],
   shoes: ['#111111', '#F4EBD7', '#7A1840', '#1E4FA0', '#C9A227'],
+  socks: ['#F5F5F5', '#111111', '#8A8A8A', '#E32636', '#FF6B00', '#F5D300', '#2E8B3A', '#2B5BA8', '#7A3E9D', '#F48FB1'],
   string: [
     '#F5F5F5',
     '#F5E800',
@@ -85,6 +87,7 @@ export const PALETTES = {
   ],
   glassesFrame: ['#1A1A1A', '#FBF236', '#F0F0F0', '#E23B32', '#2F5FA8', '#8A8A8A'],
   glassesLens: ['#CBDCFC', '#F4F4F4', '#70EA00', '#E8A0B8', '#2F5FA8', '#111111'],
+  print: ['#F5F5F5', '#111111', '#E32636', '#FF6B00', '#F5D300', '#2E8B3A', '#2B5BA8', '#7A3E9D', '#F48FB1', '#C9A227'],
 };
 
 const BEARDS = {
@@ -114,7 +117,7 @@ export function glassesFile(face, shape) {
 }
 
 export const GROUPS = [
-  { id: 'bg', name: 'ground', optional: true, palette: 'bg' },
+  { id: 'bg', name: 'background', optional: true, palette: 'bg' },
   { id: 'skin', name: 'Base', palette: 'skin' },
   {
     id: 'face',
@@ -159,6 +162,7 @@ export const GROUPS = [
     ],
   },
   { id: 'topsStyle', name: 'style', optional: true, palette: 'shirt' },
+  { id: 'print', name: 'print', palette: 'print' },
   {
     id: 'pants',
     name: 'bottoms',
@@ -176,6 +180,7 @@ export const GROUPS = [
     id: 'socks',
     name: 'socks',
     optional: true,
+    palette: 'socks',
     options: [{ id: 'on', file: 'socks.png', name: 'style' }],
   },
   {
@@ -316,10 +321,12 @@ export function colorOf(group, traits) {
     return traits.pants;
   }
   if (group.id === 'shoes') return traits.shoes;
+  if (group.id === 'socks') return traits.socks || null;
   if (group.id === 'string') return traits.string;
   if (group.id === 'yoyo') return traits.yoyo;
   if (group.id === 'glassesFrame') return traits.glassesFrame;
   if (group.id === 'glassesLens') return traits.glassesLens;
+  if (group.id === 'print') return traits.tops === 'tee' && traits.topsStyle === 'logo' ? traits.print || '#F5F5F5' : null;
   return null;
 }
 
@@ -388,7 +395,7 @@ export function applyPick(traits, groupId, optionId) {
       next.bottoms = optionId;
     }
   }
-  if (groupId === 'socks') next.socks = optionId === 'on';
+  if (groupId === 'socks') next.socks = optionId ? traits.socks || '#F5F5F5' : null;
   if (groupId === 'shoes') next.shoes = optionId ? traits.shoes || DEFAULTS.shoes : null;
   if (groupId === 'string') next.string = optionId ? traits.string || DEFAULTS.string : null;
   if (groupId === 'yoyo') next.yoyo = optionId ? traits.yoyo || DEFAULTS.yoyo : null;
@@ -402,18 +409,31 @@ export function applyColor(traits, groupId, hex) {
   if (groupId === 'hair') next.hair = hex;
   if (groupId === 'beard') next.beardColor = hex;
   if (groupId === 'mustache') next.mustacheColor = hex;
-  if (groupId === 'topsStyle') next.shirt = hex;
+  if (groupId === 'topsStyle') {
+    next.shirt = hex;
+    // keep the print readable: if it would blend into the new shirt colour, switch it to black or white
+    const lum = (c) => {
+      const rgb = hexToRgb(c);
+      return rgb ? 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2] : 0;
+    };
+    const shirtLum = lum(hex);
+    if (Math.abs(shirtLum - lum(traits.print || '#F5F5F5')) < 90) {
+      next.print = shirtLum > 128 ? '#111111' : '#F5F5F5';
+    }
+  }
   if (groupId === 'pants') next.pants = hex;
   if (groupId === 'shoes') next.shoes = hex;
+  if (groupId === 'socks') next.socks = hex;
   if (groupId === 'string') next.string = hex;
   if (groupId === 'yoyo') next.yoyo = hex;
   if (groupId === 'glassesFrame') next.glassesFrame = hex;
   if (groupId === 'glassesLens') next.glassesLens = hex;
+  if (groupId === 'print') next.print = hex;
   return normalize(next);
 }
 
 export const SLOTS = [
-  { id: 'bg', kind: 'color', optional: true, palette: 'bg', color: '#0F4C81', name: 'ground' },
+  { id: 'bg', kind: 'color', optional: true, palette: 'bg', color: '#0F4C81', name: 'background' },
   { id: 'body', kind: 'choice', options: ['human', 'cyber'], value: 'human', name: 'body' },
   { id: 'skin', kind: 'color', optional: false, palette: 'skin', color: PEACH, name: 'skin' },
   { id: 'face', kind: 'choice', options: ['1', '2', '3', '4'], value: '4', name: 'face' },
@@ -425,6 +445,7 @@ export const SLOTS = [
   { id: 'glasses', kind: 'choice', options: ['round', 'square'], optional: true, name: 'glasses' },
   { id: 'glassesFrame', kind: 'color', optional: true, palette: 'glassesFrame', color: '#1A1A1A', name: 'frame' },
   { id: 'glassesLens', kind: 'color', optional: true, palette: 'glassesLens', color: '#CBDCFC', name: 'lens' },
+  { id: 'print', kind: 'color', optional: true, palette: 'print', color: '#F5F5F5', name: 'print' },
   { id: 'cig', kind: 'toggle', optional: true, name: 'cigarette' },
   { id: 'shirt', kind: 'color', optional: true, palette: 'shirt', color: '#111111', name: 'shirt' },
   { id: 'shirtLogo', kind: 'toggle', optional: true, name: 'logo' },
@@ -436,7 +457,7 @@ export const SLOTS = [
   { id: 'pantsStyle', kind: 'choice', options: ['jeans', 'shorts', 'skirt'], optional: true, value: 'jeans', name: 'pants' },
   { id: 'bottoms', kind: 'choice', options: ['jeans', 'pants', 'denimshorts', 'shorts', 'skirt'], optional: true, value: 'jeans', name: 'bottoms' },
   { id: 'hoodie', kind: 'choice', options: ['1', '2', '3'], optional: true, name: 'hoodie' },
-  { id: 'socks', kind: 'toggle', optional: true, name: 'socks' },
+  { id: 'socks', kind: 'color', optional: true, palette: 'socks', color: '#F5F5F5', name: 'socks' },
   { id: 'beardColor', kind: 'color', optional: true, palette: 'hair', color: '#2C1A12', name: 'beard dye' },
   { id: 'mustacheColor', kind: 'color', optional: true, palette: 'hair', color: '#2C1A12', name: 'mustache dye' },
   { id: 'tops', kind: 'choice', options: ['tee', 'dress', 'hoodie', 'longsleeve'], optional: true, value: 'tee', name: 'tops' },
@@ -549,6 +570,7 @@ const DEFAULTS = {
   glasses: null,
   glassesFrame: '#1A1A1A',
   glassesLens: '#CBDCFC',
+  print: '#F5F5F5',
   cig: false,
   shirt: '#111111',
   shirtLogo: true,
@@ -559,7 +581,7 @@ const DEFAULTS = {
   pantsStyle: 'jeans',
   bottoms: 'jeans',
   hoodie: null,
-  socks: false,
+  socks: null,
   shoes: '#111111',
   string: '#F5F5F5',
   yoyo: '#8B8E90',
@@ -716,7 +738,16 @@ export function normalize(saved) {
     out.pantsStyle = null;
     out.pants = null;
   }
+  // Nobody goes without bottoms: only a dress may be worn without them.
+  if (!out.bottoms && bottomsRequired(out)) {
+    out.bottoms = 'jeans';
+    syncBottoms(out);
+  }
   return out;
+}
+
+export function bottomsRequired(traits) {
+  return traits?.tops !== 'dress';
 }
 
 function loadImage(src) {
@@ -814,7 +845,7 @@ function isPeach(r, g, b) {
   );
 }
 
-function recolor(data, target, { keepInk = false, skipWhite = false, keepWhite = false, vivid = false } = {}) {
+function recolor(data, target, { keepInk = false, skipWhite = false, keepWhite = false, vivid = false, flat: forceFlat = false } = {}) {
   const d = data.data;
   let lumSum = 0;
   let lumN = 0;
@@ -827,7 +858,7 @@ function recolor(data, target, { keepInk = false, skipWhite = false, keepWhite =
     lumN += 1;
   }
   const median = lumN ? lumSum / lumN : 255;
-  const flat = !vivid && median < 48;
+  const flat = forceFlat || (!vivid && median < 48);
   for (let i = 0; i < d.length; i += 4) {
     if (d[i + 3] < 10) continue;
     if (skipWhite && isWhite(d[i], d[i + 1], d[i + 2])) {
@@ -855,6 +886,33 @@ function recolor(data, target, { keepInk = false, skipWhite = false, keepWhite =
     d[i + 1] = Math.min(255, Math.round(target[1] * k));
     d[i + 2] = Math.min(255, Math.round(target[2] * k));
   }
+}
+
+// Only the white print of a layer (e.g. the logo on a T-shirt), in the given colour.
+async function paintPrint(src, hex) {
+  const key = `print|${src}|${hex}`;
+  if (tinted.has(key)) return tinted.get(key);
+  const img = await loadImage(src);
+  const canvas = document.createElement('canvas');
+  canvas.width = SIZE;
+  canvas.height = SIZE;
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(img, 0, 0);
+  const data = ctx.getImageData(0, 0, SIZE, SIZE);
+  const d = data.data;
+  const rgb = hexToRgb(hex) || [255, 255, 255];
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] < 10) continue;
+    if (!isWhite(d[i], d[i + 1], d[i + 2])) {
+      d[i + 3] = 0;
+      continue;
+    }
+    [d[i], d[i + 1], d[i + 2]] = rgb;
+  }
+  ctx.putImageData(data, 0, 0);
+  tinted.set(key, canvas);
+  return canvas;
 }
 
 async function drawFile(ctx, src) {
@@ -1032,34 +1090,47 @@ async function paintGlasses(src, frameHex, lensHex) {
   return canvas;
 }
 
-function hoodSpans(img) {
+// Hair under the hood may show only where the hood itself is (it is drawn
+// on top) or inside the face opening. The opening is found by flood fill
+// from the face centre; the hood closes it on all sides. If the fill leaks
+// out of the hood (art changed), hair is hidden outside the hood entirely.
+function hoodHairMask(img) {
   const canvas = document.createElement('canvas');
   canvas.width = SIZE;
   canvas.height = SIZE;
   const ctx = canvas.getContext('2d');
   ctx.drawImage(img, 0, 0);
   const data = ctx.getImageData(0, 0, SIZE, SIZE).data;
-  const spans = new Array(SIZE);
-  for (let y = 0; y < SIZE; y += 1) {
-    let minX = SIZE;
-    let maxX = -1;
-    for (let x = 0; x < SIZE; x += 1) {
-      if (data[(y * SIZE + x) * 4 + 3] < 10) continue;
-      if (x < minX) minX = x;
-      if (x > maxX) maxX = x;
-    }
-    spans[y] = maxX >= minX ? [minX, maxX] : null;
+  const solid = (x, y) => data[(y * SIZE + x) * 4 + 3] >= 10;
+  const mask = new Uint8Array(SIZE * SIZE);
+  for (let i = 0; i < SIZE * SIZE; i += 1) if (data[i * 4 + 3] >= 10) mask[i] = 1;
+
+  const cx = SIZE / 2;
+  const cy = Math.round(SIZE / 3);
+  if (solid(cx, cy)) return mask;
+  const hoodOnly = mask.slice();
+  const stack = [[cx, cy]];
+  let filled = 0;
+  while (stack.length) {
+    const [x, y] = stack.pop();
+    if (x < 1 || x > SIZE - 2 || y < 1 || y > SIZE - 2) return hoodOnly;
+    const i = y * SIZE + x;
+    if (mask[i] || solid(x, y)) continue;
+    mask[i] = 1;
+    filled += 1;
+    if (filled > (SIZE * SIZE) / 8) return hoodOnly;
+    stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
   }
-  return spans;
+  return mask;
 }
 
 async function clipHairToHood(hairCanvas) {
   const img = await loadImage('hoodie-1.png');
-  const key = 'hood-spans';
-  let spans = tinted.get(key);
-  if (!spans) {
-    spans = hoodSpans(img);
-    tinted.set(key, spans);
+  const key = 'hood-hair-mask';
+  let mask = tinted.get(key);
+  if (!mask) {
+    mask = hoodHairMask(img);
+    tinted.set(key, mask);
   }
   const canvas = document.createElement('canvas');
   canvas.width = SIZE;
@@ -1068,19 +1139,14 @@ async function clipHairToHood(hairCanvas) {
   ctx.drawImage(hairCanvas, 0, 0);
   const data = ctx.getImageData(0, 0, SIZE, SIZE);
   const d = data.data;
-  for (let y = 0; y < SIZE; y += 1) {
-    const span = spans[y];
-    for (let x = 0; x < SIZE; x += 1) {
-      const i = (y * SIZE + x) * 4;
-      if (d[i + 3] < 10) continue;
-      if (!span || x < span[0] || x > span[1]) d[i + 3] = 0;
-    }
+  for (let i = 0; i < SIZE * SIZE; i += 1) {
+    if (!mask[i]) d[i * 4 + 3] = 0;
   }
   ctx.putImageData(data, 0, 0);
   return canvas;
 }
 
-async function compose(traits) {
+async function compose(traits, opts = {}) {
   await preload();
   const t = normalize(traits);
   const work = document.createElement('canvas');
@@ -1096,7 +1162,10 @@ async function compose(traits) {
 
   wctx.drawImage(await paintBase('base.png', t.skin), 0, 0);
 
-  if (t.face) wctx.drawImage(await paintFace(`face-${t.face}.png`, t.skin), 0, 0);
+  if (t.face) {
+    const face = await paintFace(`face-${t.face}.png`, t.skin);
+    wctx.drawImage(opts.blink ? closeEyes(face) : face, 0, 0);
+  }
 
   if (t.mustache && Number(t.face) < 4) {
     wctx.drawImage(await layerCanvas(`mustache-${t.face}.png`, t.mustacheColor || DEFAULTS.mustacheColor, { keepInk: true }), 0, 0);
@@ -1110,15 +1179,16 @@ async function compose(traits) {
   } else if (bottoms === 'skirt') {
     await drawFile(wctx, 'skirt.png');
   }
-  if (t.socks) await drawFile(wctx, 'socks.png');
+  if (t.socks) wctx.drawImage(await layerCanvas('socks.png', t.socks, { keepInk: true }), 0, 0);
   if (t.shoes) wctx.drawImage(await layerCanvas('sneakers.png', t.shoes, { keepInk: true }), 0, 0);
 
   const shirtKind = t.shirtKind || (t.shirtLogo ? 'logo' : t.shirt ? 'plain' : null);
   const topColor = t.shirt || DEFAULTS.shirt;
   if (shirtKind === 'plain') {
-    wctx.drawImage(await layerCanvas('shirt.png', topColor), 0, 0);
+    wctx.drawImage(await layerCanvas('shirt.png', topColor, { flat: true }), 0, 0);
   } else if (shirtKind === 'logo') {
-    wctx.drawImage(await layerCanvas('shirt-logo.png', topColor, { keepWhite: true }), 0, 0);
+    wctx.drawImage(await layerCanvas('shirt-logo.png', topColor, { keepWhite: true, flat: true }), 0, 0);
+    wctx.drawImage(await paintPrint('shirt-logo.png', t.print || '#F5F5F5'), 0, 0);
   } else if (shirtKind && shirtKind !== 'plain' && shirtKind !== 'logo') {
     wctx.drawImage(await layerCanvas(`shirt-${shirtKind}.png`, topColor, { keepInk: true, vivid: true }), 0, 0);
   }
@@ -1127,11 +1197,16 @@ async function compose(traits) {
     wctx.drawImage(await layerCanvas(`hoodie-${t.hoodie}.png`, topColor, { keepInk: true, vivid: true }), 0, 0);
   }
 
+  // Under the hood the beard is clipped like hair: it shows only in the face
+  // opening, the hood covers the rest, and nothing hangs outside the hood.
   if (t.beard) {
     const row = beardsFor(t.face).find((item) => item.id === t.beard);
-    if (row) wctx.drawImage(await layerCanvas(row.file, t.beardColor || DEFAULTS.beardColor, { keepInk: true }), 0, 0);
+    if (row) {
+      let beard = await layerCanvas(row.file, t.beardColor || DEFAULTS.beardColor, { keepInk: true });
+      if (t.hoodie === '1') beard = await clipHairToHood(beard);
+      wctx.drawImage(beard, 0, 0);
+    }
   }
-  if (t.cig && Number(t.face) < 4) await drawFile(wctx, `cig-${t.face}.png`);
 
   if (t.hairStyle) {
     let hair = await paintHair(`hair-${t.hairStyle}.png`, t.hair, t.skin, t.hairStyle, t.shave);
@@ -1141,6 +1216,8 @@ async function compose(traits) {
   if (t.hoodie === '1') {
     wctx.drawImage(await layerCanvas('hoodie-1.png', topColor, { keepInk: true, vivid: true }), 0, 0);
   }
+  // The cigarette sticks out of the mouth, so it goes over hair and the hood.
+  if (t.cig && Number(t.face) < 4) await drawFile(wctx, `cig-${t.face}.png`);
 
   const glasses = glassesFile(t.face, t.glasses);
   if (glasses) {
@@ -1172,4 +1249,163 @@ export async function pngDataUrl(traits) {
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(work, 0, 0, VIEW, VIEW);
   return out.toDataURL('image/png');
+}
+
+// Each piece the avatar wears, drawn alone and cropped to its pixels, for the
+// wardrobe rail on My items. Same layers and colours as compose().
+async function alone(draw) {
+  const c = document.createElement('canvas');
+  c.width = SIZE;
+  c.height = SIZE;
+  const ctx = c.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  await draw(ctx);
+  const d = ctx.getImageData(0, 0, SIZE, SIZE).data;
+  let x0 = SIZE;
+  let y0 = SIZE;
+  let x1 = -1;
+  let y1 = -1;
+  for (let y = 0; y < SIZE; y += 1) {
+    for (let x = 0; x < SIZE; x += 1) {
+      if (d[(y * SIZE + x) * 4 + 3] < 10) continue;
+      if (x < x0) x0 = x;
+      if (y < y0) y0 = y;
+      if (x > x1) x1 = x;
+      if (y > y1) y1 = y;
+    }
+  }
+  if (x1 < 0) return null;
+  const w = x1 - x0 + 1;
+  const h = y1 - y0 + 1;
+  const out = document.createElement('canvas');
+  out.width = w;
+  out.height = h;
+  out.getContext('2d').drawImage(c, x0, y0, w, h, 0, 0, w, h);
+  return { src: out.toDataURL('image/png'), width: w, height: h };
+}
+
+export async function garments(traits) {
+  await preload();
+  const t = normalize(traits);
+  const topColor = t.shirt || DEFAULTS.shirt;
+  const list = [];
+  // place: where it goes in the wardrobe (rail, shoes shelf, stand).
+  const add = async (id, name, draw, place = 'rail') => {
+    const img = await alone(draw);
+    if (img) list.push({ id, name, place, ...img });
+  };
+
+  const shirtKind = t.shirtKind || (t.shirtLogo ? 'logo' : t.shirt ? 'plain' : null);
+  if (t.hoodie) {
+    await add('hoodie', 'Hoodie', async (ctx) => {
+      ctx.drawImage(await layerCanvas(`hoodie-${t.hoodie}.png`, topColor, { keepInk: true, vivid: true }), 0, 0);
+    });
+  }
+  if (shirtKind === 'plain') {
+    await add('tee', 'T-shirt', async (ctx) => {
+      ctx.drawImage(await layerCanvas('shirt.png', topColor, { flat: true }), 0, 0);
+    });
+  } else if (shirtKind === 'logo') {
+    await add('tee', 'Logo tee', async (ctx) => {
+      ctx.drawImage(await layerCanvas('shirt-logo.png', topColor, { keepWhite: true, flat: true }), 0, 0);
+      ctx.drawImage(await paintPrint('shirt-logo.png', t.print || '#F5F5F5'), 0, 0);
+    });
+  } else if (shirtKind) {
+    await add('tee', 'Shirt', async (ctx) => {
+      ctx.drawImage(await layerCanvas(`shirt-${shirtKind}.png`, topColor, { keepInk: true, vivid: true }), 0, 0);
+    });
+  }
+
+  const bottoms = t.bottoms || t.pantsStyle || (t.pants ? 'jeans' : null);
+  if ((bottoms === 'jeans' || bottoms === 'pants') && t.pants) {
+    await add('bottoms', 'Jeans', async (ctx) => ctx.drawImage(await layerCanvas('jeans.png', t.pants), 0, 0));
+  } else if ((bottoms === 'shorts' || bottoms === 'denimshorts') && t.pants) {
+    await add('bottoms', 'Shorts', async (ctx) => ctx.drawImage(await layerCanvas('shorts.png', t.pants), 0, 0));
+  } else if (bottoms === 'skirt') {
+    await add('bottoms', 'Skirt', (ctx) => drawFile(ctx, 'skirt.png'));
+  }
+  if (t.socks) {
+    await add(
+      'socks',
+      'Socks',
+      async (ctx) => ctx.drawImage(await layerCanvas('socks.png', t.socks, { keepInk: true }), 0, 0),
+      'shoes',
+    );
+  }
+  if (t.shoes) {
+    await add(
+      'sneakers',
+      'Sneakers',
+      async (ctx) => ctx.drawImage(await layerCanvas('sneakers.png', t.shoes, { keepInk: true }), 0, 0),
+      'shoes',
+    );
+  }
+  const glasses = glassesFile(t.face, t.glasses);
+  if (glasses) {
+    await add(
+      'glasses',
+      'Glasses',
+      async (ctx) => ctx.drawImage(await paintGlasses(glasses, t.glassesFrame, t.glassesLens), 0, 0),
+      'stand',
+    );
+  }
+  // On the stand the yo-yo sits alone; the string is wound up, so not drawn.
+  if (t.yoyo) {
+    await add(
+      'yoyo',
+      'Yo-yo',
+      async (ctx) => ctx.drawImage(await layerCanvas('yoyo.png', t.yoyo, { keepInk: true }), 0, 0),
+      'stand',
+    );
+  }
+  return list;
+}
+
+// Eyes shut: in the upper part of the face features, every vertical run of
+// three or more pixels (an open eye) shrinks to its bottom pixel, a closed lid.
+// Thin brows stay. The skin of the base shows through what is cleared.
+function closeEyes(face) {
+  const c = document.createElement('canvas');
+  c.width = SIZE;
+  c.height = SIZE;
+  const ctx = c.getContext('2d');
+  ctx.drawImage(face, 0, 0);
+  const img = ctx.getImageData(0, 0, SIZE, SIZE);
+  const d = img.data;
+  const on = (x, y) => d[(y * SIZE + x) * 4 + 3] > 10;
+  let top = SIZE;
+  let bottom = -1;
+  for (let y = 0; y < SIZE; y += 1) {
+    for (let x = 0; x < SIZE; x += 1) {
+      if (!on(x, y)) continue;
+      if (y < top) top = y;
+      if (y > bottom) bottom = y;
+    }
+  }
+  if (bottom < 0) return face;
+  const band = top + Math.round((bottom - top) * 0.6);
+  for (let x = 0; x < SIZE; x += 1) {
+    let y = top;
+    while (y <= band) {
+      if (!on(x, y)) {
+        y += 1;
+        continue;
+      }
+      let end = y;
+      while (end + 1 <= band && on(x, end + 1)) end += 1;
+      if (end - y >= 2) {
+        for (let k = y; k < end; k += 1) d[(k * SIZE + x) * 4 + 3] = 0;
+      }
+      y = end + 1;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  return c;
+}
+
+// Two frames of the avatar at its own pixel size (256): eyes open and shut.
+export async function avatarFrames(traits) {
+  const open = await compose({ ...traits, bg: null });
+  const shut = await compose({ ...traits, bg: null }, { blink: true });
+  return { open: open.toDataURL('image/png'), shut: shut.toDataURL('image/png') };
 }

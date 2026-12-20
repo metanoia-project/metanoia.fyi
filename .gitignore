@@ -8,3 +8,6 @@ dist/
 !.env.production
 .npm-cache/
 config.js
+
+# Licensed art packs: may not be redistributed, never commit
+public/vendor/

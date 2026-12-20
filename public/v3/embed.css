@@ -1,0 +1,8 @@
+/* Embed mode (see embed.js): the new site provides header, logo and settings. */
+html.v3-embed header,
+html.v3-embed #orbital-follow,
+html.v3-embed #site-settings,
+html.v3-embed .site-settings,
+html.v3-embed #mobile-chrome {
+  display: none !important;
+}

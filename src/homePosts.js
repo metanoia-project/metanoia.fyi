@@ -23,12 +23,12 @@ async function readError(res) {
   return new Error(text || res.statusText || `HTTP ${res.status}`);
 }
 
-export async function listHomePosts(address) {
+export async function listHomePosts(address, { archived = false } = {}) {
   const author = idOf(address);
   if (!author) return [];
   try {
     const res = await fetch(
-      `${warehouseUrl()}?wall=home&author=${encodeURIComponent(author)}`,
+      `${warehouseUrl()}?wall=home&author=${encodeURIComponent(author)}${archived ? '&archived=1' : ''}`,
     );
     if (!res.ok) throw await readError(res);
     return res.json();
@@ -87,6 +87,22 @@ export async function addHomePost(address, body, { wall = 'home', nick = '' } = 
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ author, body: text, wall, nick }),
+    });
+    if (!res.ok) throw await readError(res);
+    return res.json();
+  } catch (error) {
+    throw warehouseError(error);
+  }
+}
+
+export async function archiveHomePost(address, id, archived) {
+  const author = idOf(address);
+  if (!author || !id) return null;
+  try {
+    const res = await fetch(warehouseUrl(), {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, author, archived: Boolean(archived) }),
     });
     if (!res.ok) throw await readError(res);
     return res.json();

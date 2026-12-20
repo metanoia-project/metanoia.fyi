@@ -1,40 +1,60 @@
-import { NavLink } from 'react-router-dom';
-import { useWeb3AuthDisconnect } from '@web3auth/modal/react';
+import { NavLink, useLocation } from 'react-router-dom';
 import { useAccount } from 'wagmi';
-import { isFounder } from './dao.js';
+import { HEADER_SECTIONS, sectionOf } from './sections.js';
 import WalletBar from './WalletBar.jsx';
+import ParticleNav from './ParticleNav.jsx';
+import ParticleNavGlyphs from './ParticleNavGlyphs.jsx';
+import ParticleSubnav from './ParticleSubnav.jsx';
+import { useSubnavStyle } from './subnavStyle.js';
 
-const LINKS = [
-  { to: '/', label: 'Home' },
-  { to: '/square', label: 'Square' },
-  { to: '/market', label: 'Market' },
-  { to: '/inhabitants', label: 'Inhabitants' },
-  { to: '/roadmap', label: 'Roadmap' },
-];
+// Dev-only comparison: ?logo=glyphs shows the earlier version with font symbols.
+const Logo =
+  import.meta.env.DEV && new URLSearchParams(window.location.search).get('logo') === 'glyphs'
+    ? ParticleNavGlyphs
+    : ParticleNav;
+
+// Header logo: the yo-yo, built from pixel particles that morph through the
+// keyframes of public/yoyo-logo-white.svg. Dev-only ?logo=shapes shows the
+// earlier v3 morphing shapes.
+const YOYO = `${import.meta.env.BASE_URL}yoyo-logo-white.svg`;
+const HEADER_LOGO =
+  import.meta.env.DEV && new URLSearchParams(window.location.search).get('logo') === 'shapes' ? null : YOYO;
+
+function linkClass({ isActive }) {
+  return isActive ? 'join is-active' : 'join';
+}
 
 export default function Nav() {
-  const { address } = useAccount();
-  const { disconnect } = useWeb3AuthDisconnect();
-  const links = isFounder(address) ? [...LINKS, { to: '/roles', label: 'Roles' }] : LINKS;
+  const { pathname } = useLocation();
+  const { isConnected } = useAccount();
+  const current = sectionOf(pathname);
+  const style = useSubnavStyle();
+  const showSub = current && current.id !== 'docs';
+  const inLogo = style === 'logo';
 
   return (
     <>
-      <nav className="dao-nav">
-        {links.map((link) => (
-          <NavLink
-            key={link.to}
-            className={({ isActive }) => (isActive ? 'join is-active' : 'join')}
-            to={link.to}
-            end={link.to === '/'}
-          >
-            {link.label}
-          </NavLink>
-        ))}
-        <button className="join" type="button" onClick={() => disconnect()}>
-          Leave
-        </button>
-      </nav>
-      <WalletBar />
+      <Logo
+        sections={HEADER_SECTIONS}
+        current={current?.id}
+        currentPath={pathname}
+        nested={style === 'logo'}
+        logo={HEADER_LOGO}
+      />
+      {showSub && style === 'particles' ? (
+        <ParticleSubnav pages={current.pages} currentPath={pathname} />
+      ) : null}
+      {showSub && style !== 'particles' && !inLogo ? (
+        <nav className={`dao-subnav subnav-${style}`} aria-label={current.label}>
+          {style === 'side' ? <p className="subnav-title">{current.label}</p> : null}
+          {current.pages.map((page) => (
+            <NavLink key={page.path} className={linkClass} to={page.path} end>
+              {page.label}
+            </NavLink>
+          ))}
+        </nav>
+      ) : null}
+      {isConnected && <WalletBar />}
     </>
   );
 }

@@ -1,3 +1,5 @@
+import { DEMO } from './demo.js';
+
 const KEY = 'metanoia.proposals';
 
 export const FOUNDER = '0x26eA25B402106Ea440Cb6f7AD7583963e3AABc43';
@@ -21,6 +23,7 @@ function keyOf(address) {
 }
 
 export function isFounder(address) {
+  if (DEMO) return true;
   return Boolean(address) && keyOf(address) === FOUNDER.toLowerCase();
 }
 

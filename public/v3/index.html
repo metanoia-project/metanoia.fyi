@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" class="index-static-root" data-i18n-doc-title="page.index">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Μετάνοια</title>
+<link rel="stylesheet" href="styles.css?v=20260620-excerpt-fit">
+<script src="embed.js"></script>
+<link rel="stylesheet" href="embed.css">
+<style id="index-orbital-styles">
+  /*
+   * Орбита: left/top — центр окружности; translate(-50%,-50%) якорит центр #orbital-follow.
+   * Контейнер 72×72 — совпадает с зоной particle-logo, иначе визуальный центр лого смещён.
+   */
+  #orbital-follow {
+    position: fixed;
+    z-index: 10;
+    width: 72px;
+    height: 72px;
+    transform: translate(-50%, -50%);
+    pointer-events: auto;
+    will-change: left, top;
+    overflow: visible;
+  }
+
+  #orbital-follow .header-particle-mount[data-particle-logo] {
+    position: relative !important;
+    inset: auto !important;
+    width: 100%;
+    height: 72px;
+    pointer-events: none !important;
+    overflow: visible;
+  }
+
+  /* Канвас орбиты: JS держит pointer-events:auto для nav-hit по всему bleed-канвасу. */
+  #orbital-follow .header-particle-mount[data-particle-logo] canvas {
+    pointer-events: auto !important;
+  }
+</style>
+<script src="load-p5.js?v=20260620-excerpt-fit"></script>
+<script src="particle-settings.js?v=20260925-half-n"></script>
+<script src="i18n.js?v=20260620-excerpt-fit"></script>
+<script src="mobile.js?v=20260620-excerpt-fit"></script>
+</head>
+<body class="index-page">
+<div id="bg"></div>
+<div class="page">
+  <header data-particle-nav="true">
+    <div class="header-brand">
+      <a class="logo-placeholder" href="index.html" data-i18n-aria="logo.aria"></a>
+      <div class="header-brand-rest">
+        <nav>
+          <a href="iacta.html" data-nav-href="iacta.html" data-i18n="nav.iacta">Iacta</a>
+          <a href="sonus.html" data-nav-href="sonus.html" data-i18n="nav.sonus">Sonus</a>
+          <a href="anima.html" data-nav-href="anima.html" data-i18n="nav.anima">Anima</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+</div>
+
+<div id="orbital-follow" data-i18n-aria="index.orbital.aria" aria-label="Particle logo and navigation">
+  <div
+    class="header-particle-mount"
+    data-particle-logo
+    data-orbit-particle-nav="1"
+    data-nav-caption="IACTA · SONUS · ANIMA"
+  ></div>
+</div>
+
+<main class="page">
+  <div class="index-text-column">
+    <section class="cover">
+      <h1 class="cover-title" data-i18n="index.brand.title">Μετάνοια</h1>
+      <p class="cover-line" data-i18n="index.cover.line">From interpretation of reality to participation in it.</p>
+    </section>
+
+    <section class="excerpt">
+      <p data-i18n="index.excerpt.body">What appears as a cycle is a limitation of perception. Dawn and dusk, birth and death, the yo-yo in the hand before the throw and the yo-yo returned to the hand, these are not repetitions. They are projections of divided thinking attempting to stabilize itself.</p>
+      <button type="button" class="manifesto-link" onclick="openManifestoModal()" data-i18n="index.manifesto.btn">Read the full manifesto</button>
+    </section>
+  </div>
+</main>
+
+<div id="manifesto-particle-source" class="manifesto-particle-source" aria-hidden="true">
+  <span class="manifesto-particle-close-glyph" aria-hidden="true">×</span>
+  <h2 class="manifesto-particle-title" data-i18n="index.manifesto.title">MANIFESTO</h2>
+  <div class="manifesto-particle-paragraphs"></div>
+</div>
+
+<!-- Manifesto Modal (mobile-simple) -->
+<div id="manifesto-modal" class="modal" aria-hidden="true">
+  <div class="modal-content manifesto-modal-content" role="dialog" aria-modal="true" aria-labelledby="manifesto-modal-title">
+    <button type="button" class="modal-close" onclick="closeManifestoModal()" data-i18n-aria="index.manifesto.close" aria-label="Close manifesto">×</button>
+    <h2 class="manifesto-full-title" id="manifesto-modal-title" data-i18n="index.manifesto.title">Manifesto</h2>
+    <div class="manifesto-body manifesto-pre" data-i18n-html="index.manifesto.body"></div>
+  </div>
+</div>
+
+<script>
+// Modal functions
+function openManifestoModal() {
+  const isIndexDesktop =
+    document.body.classList.contains('index-page') &&
+    !(window.MetanoiaMobile && window.MetanoiaMobile.isSimple());
+  if (isIndexDesktop && typeof window.__metanoiaOpenManifesto === 'function') {
+    window.__metanoiaOpenManifesto();
+    return;
+  }
+  const modal = document.getElementById('manifesto-modal');
+  if (!modal) return;
+  modal.style.display = 'flex';
+  modal.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+  const closeBtn = modal.querySelector('.modal-close');
+  if (closeBtn) closeBtn.focus();
+}
+
+function closeManifestoModal() {
+  const modal = document.getElementById('manifesto-modal');
+  if (!modal) return;
+  modal.style.display = 'none';
+  modal.setAttribute('aria-hidden', 'true');
+  const isIndexDesktop =
+    document.body.classList.contains('index-page') &&
+    !(window.MetanoiaMobile && window.MetanoiaMobile.isSimple());
+  document.body.style.overflow = isIndexDesktop ? 'hidden' : '';
+}
+
+// Close modal when clicking outside content
+window.addEventListener('click', (e) => {
+	const modal = document.getElementById('manifesto-modal');
+	if (e.target === modal) {
+		closeManifestoModal();
+	}
+});
+
+// Close modal on Escape key
+window.addEventListener('keydown', (e) => {
+	if (e.key === 'Escape') {
+		closeManifestoModal();
+		if (typeof window.__metanoiaCloseManifesto === 'function') {
+			window.__metanoiaCloseManifesto();
+		}
+	}
+});
+
+</script>
+<script src="shared.js?v=20260620-excerpt-fit"></script>
+<script src="index-particles.js?v=20260925-half-n"></script>
+<script src="particle-logo-header.js?v=20260925-half-n"></script>
+<script>
+(function orbitalIndexLogo() {
+  var follow = document.getElementById('orbital-follow');
+  if (!follow) return;
+
+  var orbitAngle = 0;
+  var orbitSpeed = 0.004;
+  var orbitRadiusX = 320;
+  var orbitRadiusY = 320;
+  var orbitPhase = -Math.PI / 2;
+  var orbitPaused = false;
+  var lastMorph = 0;
+  var lastOrbitTime = performance.now();
+  var segFromX = 0;
+  var segFromY = 0;
+  var segToX = 0;
+  var segToY = 0;
+  var segToHeader = true;
+
+  var TRAVEL_LO = 0.03;
+  var TRAVEL_HI = 0.97;
+
+  function applyOrbitSettings() {
+    var s = window.MetanoiaParticleSettings;
+    if (!s) return;
+    var o = s.getSection('orbit');
+    orbitSpeed = o.orbitSpeed;
+    orbitRadiusX = o.orbitRadiusX;
+    orbitRadiusY = o.orbitRadiusY;
+    TRAVEL_LO = o.travelLo;
+    TRAVEL_HI = o.travelHi;
+  }
+
+  applyOrbitSettings();
+  document.addEventListener('metanoia:particlesettings', applyOrbitSettings);
+
+  function indexMorph() {
+    var v = getComputedStyle(document.documentElement).getPropertyValue('--index-morph');
+    return parseFloat(v) || 0;
+  }
+
+  function headerTarget() {
+    var ph = document.querySelector('body.index-page header .logo-placeholder');
+    if (ph) {
+      var r = ph.getBoundingClientRect();
+      return { x: r.left + r.width * 0.5, y: r.top + r.height * 0.5 };
+    }
+    return { x: window.innerWidth * 0.5, y: 64 };
+  }
+
+  function orbitPoint(cx, cy, angle) {
+    var a = angle + orbitPhase;
+    return {
+      x: cx + Math.cos(a) * orbitRadiusX,
+      y: cy + Math.sin(a) * orbitRadiusY,
+    };
+  }
+
+  function captureSegment(toHeader, cx, cy) {
+    var ht = headerTarget();
+    var o = orbitPoint(cx, cy, orbitAngle);
+    segToHeader = toHeader;
+    if (toHeader) {
+      segFromX = o.x;
+      segFromY = o.y;
+      segToX = ht.x;
+      segToY = ht.y;
+    } else {
+      segFromX = ht.x;
+      segFromY = ht.y;
+      segToX = o.x;
+      segToY = o.y;
+    }
+  }
+
+  function travelT(morph) {
+    return (morph - TRAVEL_LO) / (TRAVEL_HI - TRAVEL_LO);
+  }
+
+  function advanceOrbit() {
+    var now = performance.now();
+    var dt = Math.min((now - lastOrbitTime) / (1000 / 60), 2.5);
+    lastOrbitTime = now;
+    var morph = indexMorph();
+    var w = document.documentElement.clientWidth;
+    var cx = w * 0.5;
+    var cy = document.documentElement.clientHeight * 0.5;
+    var ht = headerTarget();
+    var headerW = Math.min(780, w * 0.92);
+
+    if (lastMorph < TRAVEL_LO && morph >= TRAVEL_LO) {
+      captureSegment(true, cx, cy);
+    }
+    if (lastMorph >= TRAVEL_HI && morph < TRAVEL_HI) {
+      captureSegment(false, cx, cy);
+    }
+
+    var x;
+    var y;
+    var width;
+    var inTravel = morph >= TRAVEL_LO && morph <= TRAVEL_HI;
+
+    if (morph < TRAVEL_LO) {
+      var o = orbitPoint(cx, cy, orbitAngle);
+      x = o.x;
+      y = o.y;
+      width = 72;
+      if (!orbitPaused) orbitAngle += orbitSpeed * dt;
+    } else if (morph > TRAVEL_HI) {
+      x = segToHeader ? segToX : segFromX;
+      y = segToHeader ? segToY : segFromY;
+      width = headerW;
+    } else {
+      var t = travelT(morph);
+      if (segToHeader) {
+        x = segFromX + (segToX - segFromX) * t;
+        y = segFromY + (segToY - segFromY) * t;
+      } else {
+        x = segToX + (segFromX - segToX) * t;
+        y = segToY + (segFromY - segToY) * t;
+      }
+      width = 72 + (headerW - 72) * t;
+    }
+
+    follow.style.left = x + 'px';
+    follow.style.top = y + 'px';
+    follow.style.width = width + 'px';
+    follow.style.zIndex = morph > TRAVEL_LO + 0.32 ? '12' : '10';
+
+    lastMorph = morph;
+  }
+
+  window.__metanoiaAdvanceOrbit = advanceOrbit;
+  window.__metanoiaSetOrbitPause = function (paused) {
+    orbitPaused = !!paused;
+  };
+
+  advanceOrbit();
+})();
+
+</script>
+</body>
+</html>

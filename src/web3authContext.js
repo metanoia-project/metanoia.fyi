@@ -8,6 +8,18 @@ import {
 
 const clientId = import.meta.env.VITE_WEB3AUTH_CLIENT_ID;
 
+const origin = typeof window === 'undefined' ? 'https://metanoia.fyi' : window.location.origin;
+const BRAND = {
+  appName: 'Μετάνοια',
+  appUrl: origin,
+  logoLight: `${origin}${import.meta.env.BASE_URL}yoyo-logo-black-static.svg`,
+  logoDark: `${origin}${import.meta.env.BASE_URL}yoyo-logo-white-static.svg`,
+  mode: 'dark',
+  theme: { primary: '#ffffff', onPrimary: '#000000' },
+  borderRadiusType: 'small',
+  defaultLanguage: 'en',
+};
+
 const web3AuthContextConfig = {
   web3AuthOptions: {
     clientId,
@@ -39,8 +51,12 @@ const web3AuthContextConfig = {
         },
       }),
     ],
+    // Look of MetaMask's own screens (wallet, top up, receive, swap). Only
+    // name, logo, colours, corners and dark/light can be set; layout is theirs.
+    uiConfig: BRAND,
     walletServicesConfig: {
       whiteLabel: {
+        ...BRAND,
         showWidgetButton: true,
         buttonPosition: BUTTON_POSITION.BOTTOM_LEFT,
       },

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-i18n-doc-title="page.iacta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Μετάνοια — Iacta</title>
+<link rel="stylesheet" href="styles.css?v=20260620-nav-orbit">
+<script src="embed.js"></script>
+<link rel="stylesheet" href="embed.css">
+<script src="load-p5.js?v=20260620-clean"></script>
+<script src="i18n.js?v=20260620-nav-home"></script>
+<script src="mobile.js?v=20260620-clean"></script>
+</head>
+<body class="iacta-page">
+<div id="bg"></div>
+<div class="page">
+  <header data-particle-nav="true">
+    <div class="header-brand">
+      <a class="logo-placeholder" href="index.html" data-i18n-aria="logo.aria"></a>
+      <div class="header-brand-rest">
+        <div class="header-particle-mount" data-particle-logo></div>
+        <nav>
+          <a href="iacta.html" data-nav-href="iacta.html" data-i18n="nav.iacta">Iacta</a>
+          <a href="sonus.html" data-nav-href="sonus.html" data-i18n="nav.sonus">Sonus</a>
+          <a href="anima.html" data-nav-href="anima.html" data-i18n="nav.anima">Anima</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+</div>
+
+<div id="iacta-stage" class="iacta-stage" aria-label="Film sessions"></div>
+<div id="iacta-shutter" class="iacta-shutter" aria-hidden="true"></div>
+
+<main class="page iacta-mobile-fallback">
+  <div class="empty">
+    <span class="empty-label" data-i18n="iacta.label">— Iacta</span>
+    <h1 class="empty-title" data-i18n="iacta.title">Iacta.</h1>
+    <p class="empty-note" data-i18n="iacta.note">This space is forming.</p>
+  </div>
+</main>
+
+<div id="iacta-player" class="iacta-player" hidden aria-hidden="true">
+  <div class="iacta-player-backdrop"></div>
+  <div class="iacta-player-sheet" role="dialog" aria-modal="true" aria-labelledby="iacta-player-title">
+    <button type="button" class="iacta-player-close" aria-label="Close">×</button>
+    <p id="iacta-player-title" class="iacta-player-title">—</p>
+    <div class="iacta-player-frame">
+      <video id="iacta-player-video" class="iacta-player-video" controls playsinline preload="metadata" title="Session playback"></video>
+    </div>
+  </div>
+</div>
+
+<script src="shared.js?v=20260620-scroll-hint2"></script>
+<script src="particle-logo-header.js?v=20260925-half-n"></script>
+<script src="iacta-film.js?v=20260620-clean"></script>
+</body>
+</html>

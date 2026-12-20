@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import MemberGate, { useMember } from '../MemberGate.jsx';
+import { useMember } from '../MemberGate.jsx';
 import Nav from '../Nav.jsx';
 import { isFounder } from '../dao.js';
 import { confirmRole, listRoles, revokeRole } from '../roles.js';
@@ -56,10 +56,7 @@ function Board() {
   );
 }
 
+// Public: guests can read it, actions ask to sign in.
 export default function Roles() {
-  return (
-    <MemberGate>
-      <Board />
-    </MemberGate>
-  );
+  return <Board />;
 }

@@ -1,0 +1,623 @@
+/* Dev-only design page (/design). Everything is scoped under .ds so it
+   cannot leak into the live site. Pixel font is loaded from Google Fonts
+   only for this preview; a chosen font would be self-hosted later. */
+@import url('https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Pixelify+Sans:wght@400;600&display=swap');
+
+.ds {
+  position: relative;
+  z-index: 10;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-weight: var(--body-weight, 400);
+  padding-bottom: 120px;
+}
+
+.ds-switch {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 24px;
+  background: #000;
+  color: #fff;
+  font: 400 12px/1.2 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  letter-spacing: 0.08em;
+  border-bottom: 1px solid #222;
+}
+
+.ds-switch-tabs {
+  display: flex;
+  gap: 6px;
+}
+
+.ds-switch-tabs button {
+  font: inherit;
+  color: #bbb;
+  background: transparent;
+  border: 1px solid #333;
+  padding: 7px 12px;
+  cursor: pointer;
+}
+
+.ds-switch-tabs button.is-on {
+  color: #000;
+  background: #fff;
+  border-color: #fff;
+}
+
+.ds-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 48px 24px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+}
+
+.ds-intro {
+  max-width: 62ch;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ds-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 56px;
+}
+
+.ds-block {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.ds-block-title {
+  font: var(--label-font);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  color: var(--muted);
+  padding-bottom: 10px;
+  border-bottom: var(--rule);
+}
+
+/* Type */
+.ds-label {
+  font: var(--label-font);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.ds-h1 {
+  font: var(--h1-font);
+  letter-spacing: var(--h1-tracking, 0);
+  text-transform: var(--h1-case, none);
+}
+
+.ds-h2,
+.ds-card-title {
+  font: var(--h2-font);
+  letter-spacing: var(--h2-tracking, 0);
+  text-transform: var(--h2-case, none);
+}
+
+.ds-body {
+  font-size: 16px;
+  line-height: 1.6;
+  max-width: 60ch;
+}
+
+.ds-num {
+  font-family: var(--font-num);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.ds-type {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Palette */
+.ds-palette {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 14px;
+}
+
+.ds-swatch {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ds-swatch-chip {
+  height: 56px;
+  border: var(--chip-border);
+  box-shadow: var(--shadow-sm, none);
+  border-radius: var(--radius);
+}
+
+.ds-swatch-name {
+  font-size: 13px;
+}
+
+.ds-swatch-hex {
+  font-family: var(--font-num);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Components */
+.ds-components {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 520px;
+}
+
+.ds-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.ds-btn {
+  font: var(--btn-font);
+  letter-spacing: var(--btn-tracking, 0);
+  text-transform: var(--btn-case, none);
+  color: var(--text);
+  background: var(--panel);
+  border: var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow, none);
+  padding: 11px 18px;
+  cursor: pointer;
+  transition: transform 80ms, box-shadow 80ms, background 120ms;
+}
+
+.ds-btn:hover {
+  background: var(--hover);
+}
+
+.ds-btn:active {
+  transform: var(--press, none);
+  box-shadow: none;
+}
+
+.ds-btn-primary {
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent-border, var(--accent));
+}
+
+.ds-btn-primary:hover {
+  background: var(--accent);
+  filter: brightness(1.08);
+}
+
+.ds-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+  box-shadow: none;
+}
+
+.ds-btn-wide {
+  width: 100%;
+}
+
+.ds-input {
+  width: 100%;
+  font: inherit;
+  font-size: 15px;
+  color: var(--text);
+  background: var(--input-bg, var(--panel));
+  border: var(--border);
+  border-radius: var(--radius);
+  padding: 11px 14px;
+  outline: none;
+}
+
+.ds-input::placeholder {
+  color: var(--muted);
+}
+
+.ds-input:focus {
+  border-color: var(--accent);
+}
+
+.ds-badge {
+  font: var(--badge-font);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  padding: 4px 8px;
+  border: var(--badge-border);
+  border-radius: var(--radius);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.ds-badge-live {
+  color: var(--live);
+  border-color: var(--live);
+}
+
+.ds-badge-done {
+  color: var(--done);
+  border-color: var(--done);
+}
+
+.ds-bar {
+  height: var(--bar-h);
+  background: var(--track);
+  border: var(--bar-border, none);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.ds-bar span {
+  display: block;
+  height: 100%;
+  background: var(--bar-fill, var(--accent));
+}
+
+.ds-vote {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  background: var(--panel);
+  border: var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow, none);
+}
+
+.ds-vote-head,
+.ds-vote-foot,
+.ds-card-head,
+.ds-card-foot,
+.ds-feed-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Sample page */
+.ds-page {
+  background: var(--page-bg, var(--bg));
+  border: var(--frame);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg, none);
+  overflow: hidden;
+}
+
+.ds-nav-wrap {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 8px 24px;
+  padding: 18px 24px;
+  border-bottom: var(--rule);
+}
+
+.ds-logo {
+  font: var(--logo-font);
+  letter-spacing: var(--logo-tracking, 0);
+}
+
+.ds-nav {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.ds-subnav {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 18px;
+  padding-top: 10px;
+}
+
+.ds-nav-link,
+.ds-subnav-link {
+  cursor: pointer;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.ds-nav-link {
+  font: var(--btn-font);
+  letter-spacing: var(--btn-tracking, 0);
+  text-transform: var(--btn-case, none);
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+}
+
+.ds-nav-link.is-on {
+  color: var(--text);
+}
+
+.ds-subnav-link {
+  font-size: 14px;
+  padding-bottom: 4px;
+  border-bottom: 2px solid transparent;
+}
+
+.ds-subnav-link.is-on {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+
+.ds-page-body {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 32px;
+  padding: 32px 24px;
+}
+
+.ds-profile {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ds-avatar-frame {
+  background: var(--avatar-bg);
+  border: var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow, none);
+  overflow: hidden;
+  line-height: 0;
+}
+
+.ds-avatar {
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.ds-profile-name {
+  font: var(--h2-font);
+  letter-spacing: var(--h2-tracking, 0);
+  margin-top: 6px;
+}
+
+.ds-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ds-feed-head {
+  margin-bottom: 6px;
+}
+
+.ds-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  background: var(--panel);
+  border: var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow, none);
+}
+
+@media (max-width: 720px) {
+  .ds-page-body {
+    grid-template-columns: 1fr;
+  }
+  .ds-profile {
+    max-width: 260px;
+  }
+  .ds-nav-wrap {
+    grid-template-columns: 1fr;
+  }
+  .ds-nav {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+}
+
+/* ---------- A · Quiet ---------- */
+.ds-a {
+  --bg: #0a0a0a;
+  --panel: #111111;
+  --hover: #1a1a1a;
+  --text: #f2f2f2;
+  --muted: #8c8c8c;
+  --accent: #f2f2f2;
+  --on-accent: #0a0a0a;
+  --live: #f5df4d;
+  --done: #8c8c8c;
+  --track: #222;
+  --bar-h: 2px;
+  --bar-fill: #f2f2f2;
+  --radius: 0;
+  --border: 1px solid #2a2a2a;
+  --badge-border: 1px solid #2a2a2a;
+  --chip-border: 1px solid #2a2a2a;
+  --rule: 1px solid #2a2a2a;
+  --frame: 1px solid #2a2a2a;
+  --avatar-bg: #0f4c81;
+  --font-body: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-num: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --body-weight: 300;
+  --label-font: 400 11px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --label-tracking: 0.22em;
+  --h1-font: 300 44px/1.1 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --h1-tracking: -0.01em;
+  --h2-font: 400 18px/1.3 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --btn-font: 400 12px/1 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --btn-tracking: 0.2em;
+  --btn-case: uppercase;
+  --badge-font: 400 10px/1 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --logo-font: 300 20px/1 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --logo-tracking: 0.08em;
+}
+
+.ds-a .ds-card {
+  background: transparent;
+  border-width: 0 0 1px;
+  padding: 18px 0;
+}
+
+.ds-a .ds-nav-link.is-on {
+  border-color: #f2f2f2;
+}
+
+/* ---------- B · Pixel ---------- */
+.ds-b {
+  --bg: #0e1626;
+  --page-bg: #0e1626;
+  --panel: #17243b;
+  --hover: #1e2f4d;
+  --text: #f0eee9;
+  --muted: #9aa6bd;
+  --accent: #f5df4d;
+  --on-accent: #0e1626;
+  --accent-border: #05080f;
+  --live: #f5df4d;
+  --done: #7fd1b9;
+  --track: #05080f;
+  --bar-h: 14px;
+  --bar-border: 3px solid #05080f;
+  --bar-fill: repeating-linear-gradient(90deg, #f5df4d 0 8px, #e0c93a 8px 10px);
+  --radius: 0;
+  --border: 3px solid #05080f;
+  --badge-border: 2px solid #3a4a68;
+  --chip-border: 3px solid #05080f;
+  --rule: 3px solid #05080f;
+  --frame: 3px solid #05080f;
+  --shadow: 4px 4px 0 #05080f;
+  --shadow-sm: 3px 3px 0 #05080f;
+  --shadow-lg: 8px 8px 0 #05080f;
+  --press: translate(4px, 4px);
+  --input-bg: #05080f;
+  --avatar-bg: #0f4c81;
+  --font-body: "Pixelify Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-num: "Pixelify Sans", ui-monospace, monospace;
+  --label-font: 400 12px/1.4 "Silkscreen", monospace;
+  --label-tracking: 0.06em;
+  --h1-font: 700 40px/1.1 "Silkscreen", monospace;
+  --h2-font: 400 20px/1.25 "Silkscreen", monospace;
+  --btn-font: 400 14px/1 "Silkscreen", monospace;
+  --badge-font: 400 11px/1 "Silkscreen", monospace;
+  --logo-font: 600 22px/1 "Pixelify Sans", sans-serif;
+}
+
+.ds-b .ds-body {
+  font-size: 17px;
+}
+
+.ds-b .ds-nav-link.is-on {
+  color: #0e1626;
+  background: var(--sec);
+  border: 3px solid #05080f;
+  box-shadow: 3px 3px 0 #05080f;
+}
+
+.ds-b .ds-nav-link:not(.is-on):hover {
+  color: var(--sec);
+}
+
+.ds-b .ds-sec-docs { --sec: #f0eee9; }
+.ds-b .ds-sec-account { --sec: #f5df4d; }
+.ds-b .ds-sec-production { --sec: #ff7a59; }
+.ds-b .ds-sec-protocol { --sec: #7fd1b9; }
+
+.ds-b .ds-subnav-link.is-on {
+  border-bottom: 3px solid #ff7a59;
+}
+
+.ds-b .ds-badge-live {
+  color: #0e1626;
+  background: #f5df4d;
+  border-color: #05080f;
+}
+
+.ds-b .ds-badge-done {
+  color: #0e1626;
+  background: #7fd1b9;
+  border-color: #05080f;
+}
+
+.ds-b .ds-nav-wrap {
+  background: #17243b;
+}
+
+/* ---------- C · Paper ---------- */
+.ds-c {
+  --bg: #f0eee9;
+  --page-bg: #faf8f4;
+  --panel: #faf8f4;
+  --hover: #f3f0ea;
+  --text: #141414;
+  --muted: #66625c;
+  --accent: #bb2649;
+  --on-accent: #fff;
+  --live: #bb2649;
+  --done: #2f6f4f;
+  --track: #e3ded3;
+  --bar-h: 6px;
+  --radius: 4px;
+  --border: 1px solid #d8d3c8;
+  --badge-border: 1px solid #d8d3c8;
+  --chip-border: 1px solid #d8d3c8;
+  --rule: 1px solid #d8d3c8;
+  --frame: 1px solid #d8d3c8;
+  --shadow-lg: 0 1px 2px rgba(20, 20, 20, 0.06), 0 12px 32px rgba(20, 20, 20, 0.06);
+  --avatar-bg: #f0eee9;
+  --font-body: ui-sans-serif, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-num: ui-monospace, "SF Mono", Menlo, monospace;
+  --label-font: 500 11px/1.4 ui-monospace, "SF Mono", Menlo, monospace;
+  --label-tracking: 0.08em;
+  --h1-font: 400 46px/1.08 "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --h1-tracking: -0.015em;
+  --h2-font: 500 19px/1.3 "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --btn-font: 500 14px/1 ui-sans-serif, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --badge-font: 500 10px/1 ui-monospace, "SF Mono", Menlo, monospace;
+  --logo-font: 400 24px/1 "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+}
+
+.ds-c .ds-btn {
+  border-radius: 999px;
+}
+
+.ds-c .ds-nav-link.is-on {
+  color: var(--accent);
+}
+
+.ds-c .ds-badge {
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+
+.ds-c .ds-avatar-frame {
+  border-radius: 8px;
+}
+
+/* The site-wide light/dark switch is irrelevant on this page. */
+body:has(.ds) .site-settings {
+  display: none;
+}
+
+/* Pixel fonts have no Cyrillic: Russian notes on this page use a system font. */
+.ds-b .ds-intro .ds-body,
+.ds-b .ds-swatch-name {
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 15px;
+}

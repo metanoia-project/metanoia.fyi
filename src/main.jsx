@@ -23,3 +23,11 @@ createRoot(document.getElementById('root')).render(
     </QueryClientProvider>
   </Web3AuthProvider>,
 );
+
+// Let the loading screen (public/boot-loader.js) finish its trick and fade
+// once the page has loaded.
+function bootDone() {
+  window.__bootDone?.();
+}
+if (document.readyState === 'complete') setTimeout(bootDone, 0);
+else window.addEventListener('load', bootDone, { once: true });

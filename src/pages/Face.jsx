@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Navigate } from 'react-router-dom';
-import { useWeb3Auth, useWeb3AuthConnect } from '@web3auth/modal/react';
-import { useAccount, useWalletClient } from 'wagmi';
+import { useWeb3Auth } from '@web3auth/modal/react';
+import { useWalletClient } from 'wagmi';
+import { DEMO, useSession } from '../demo.js';
 import AvatarStudio from '../AvatarStudio.jsx';
+import { SignInLink } from '../MemberGate.jsx';
 import { normalize, pngDataUrl } from '../avatar.js';
 import { readFaceId } from '../faceChain.js';
 import { getMintRequest } from '../mintQueue.js';
@@ -11,9 +13,8 @@ import { ensurePerson } from '../world.js';
 import { mintFace } from '../mintFace.js';
 
 export default function Face() {
-  const { isConnected } = useWeb3AuthConnect();
+  const { isConnected, address } = useSession();
   const { web3Auth } = useWeb3Auth();
-  const { address } = useAccount();
   const { data: walletClient } = useWalletClient();
   const [traits, setTraits] = useState(() => normalize({}));
   const [busy, setBusy] = useState(false);
@@ -45,9 +46,8 @@ export default function Face() {
     };
   }, [address]);
 
-  if (!isConnected) return <Navigate to="/" replace />;
-  if (address && !username) return <Navigate to="/join" replace />;
-  if (owned === undefined) {
+  if (!DEMO && address && !username) return <Navigate to="/join" replace />;
+  if (isConnected && owned === undefined) {
     return (
       <main className="screen">
         <p className="soon">…</p>
@@ -68,43 +68,46 @@ export default function Face() {
     <main className="studio">
       <p className="soon">Create digital yourself. A dropped look cannot be minted again.</p>
       <AvatarStudio traits={traits} setTraits={setTraits} error={error} />
-      <button
-        className="join"
-        type="button"
-        disabled={busy}
-        onClick={async () => {
-          setBusy(true);
-          setError('');
-          try {
-            const image = await pngDataUrl(traits);
-            const minted = await mintFace({
-              web3Auth,
-              walletClient,
-              address,
-              traits,
-              image,
-            });
-            if (minted?.queued) {
-              setQueued(true);
+      {!isConnected ? <SignInLink>Sign in to keep this face</SignInLink> : null}
+      {isConnected ? (
+        <button
+          className="join"
+          type="button"
+          disabled={busy}
+          onClick={async () => {
+            setBusy(true);
+            setError('');
+            try {
+              const image = await pngDataUrl(traits);
+              const minted = await mintFace({
+                web3Auth,
+                walletClient,
+                address,
+                traits,
+                image,
+              });
+              if (minted?.queued) {
+                setQueued(true);
+                setBusy(false);
+                return;
+              }
+              patchProfile(address, {
+                avatar: traits,
+                tokenId: minted.tokenId || null,
+                tx: minted.tx || null,
+                contract: minted.contract || null,
+              });
+              ensurePerson(address, { username, avatar: traits });
+              setDone(true);
+            } catch (e) {
+              setError(e.message || String(e));
               setBusy(false);
-              return;
             }
-            patchProfile(address, {
-              avatar: traits,
-              tokenId: minted.tokenId || null,
-              tx: minted.tx || null,
-              contract: minted.contract || null,
-            });
-            ensurePerson(address, { username, avatar: traits });
-            setDone(true);
-          } catch (e) {
-            setError(e.message || String(e));
-            setBusy(false);
-          }
-        }}
-      >
-        {busy ? '…' : 'Keep this face'}
-      </button>
+          }}
+        >
+          {busy ? '…' : 'Keep this face'}
+        </button>
+      ) : null}
     </main>
   );
 }

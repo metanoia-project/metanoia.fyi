@@ -71,7 +71,7 @@ function Picker() {
 
 export default function Role() {
   return (
-    <MemberGate>
+    <MemberGate action="pick a role">
       <Picker />
     </MemberGate>
   );

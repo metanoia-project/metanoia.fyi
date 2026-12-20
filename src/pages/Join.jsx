@@ -1,20 +1,19 @@
 import { useEffect, useState } from 'react';
-import { AUTH_CONNECTION, WALLET_CONNECTORS } from '@web3auth/modal';
 import { useWeb3Auth, useWeb3AuthConnect } from '@web3auth/modal/react';
 import { useAccount } from 'wagmi';
 import { Navigate } from 'react-router-dom';
+import Nav from '../Nav.jsx';
+import LoginModal from '../LoginModal.jsx';
 import { readFaceId } from '../faceChain.js';
 import { isFounder } from '../dao.js';
 import { getRole } from '../roles.js';
 import { getUsername, parseUsername, patchProfile, setUsername } from '../username.js';
 
 export default function Join() {
-  const { connectTo, loading, isConnected, error } = useWeb3AuthConnect();
-  const { isInitialized, initError, status } = useWeb3Auth();
+  const { isConnected } = useWeb3AuthConnect();
+  const { status } = useWeb3Auth();
   const { address } = useAccount();
   const [saved, setSaved] = useState(null);
-  const [busy, setBusy] = useState(false);
-  const [email, setEmail] = useState('');
   const [draft, setDraft] = useState('');
   const [formError, setFormError] = useState('');
   const [chainId, setChainId] = useState(undefined);
@@ -42,86 +41,12 @@ export default function Join() {
   }, [address]);
 
   if (!isConnected) {
-    const waiting = loading || busy;
-    const login = (connector, params) => {
-      setBusy(true);
-      const pending = params === undefined ? connectTo(connector) : connectTo(connector, params);
-      Promise.resolve(pending).finally(() => setBusy(false));
-    };
-    const loginAuth = (authConnection, extraLoginOptions) => {
-      login(WALLET_CONNECTORS.AUTH, { authConnection, extraLoginOptions });
-    };
-
     return (
-      <main className="screen">
-        <form
-          className="auth"
-          onSubmit={(event) => {
-            event.preventDefault();
-            const login_hint = email.trim();
-            if (!login_hint) return;
-            loginAuth(AUTH_CONNECTION.EMAIL_PASSWORDLESS, { login_hint });
-          }}
-        >
-          <label className="auth-field">
-            Email
-            <input
-              className="auth-input"
-              name="email"
-              type="email"
-              autoComplete="email"
-              value={email}
-              disabled={waiting}
-              onChange={(event) => setEmail(event.target.value)}
-            />
-          </label>
-          <button className="auth-primary" type="submit" disabled={waiting || !isInitialized}>
-            {waiting ? 'Connecting...' : 'Login with Email'}
-          </button>
-          <div className="auth-social">
-            <button
-              className="auth-secondary"
-              type="button"
-              disabled={waiting || !isInitialized}
-              onClick={() => loginAuth(AUTH_CONNECTION.GOOGLE)}
-            >
-              Login with Google
-            </button>
-            <button
-              className="auth-secondary"
-              type="button"
-              disabled={waiting || !isInitialized}
-              onClick={() => loginAuth(AUTH_CONNECTION.APPLE)}
-            >
-              Login with Apple
-            </button>
-            <button
-              className="auth-secondary"
-              type="button"
-              disabled={waiting || !isInitialized}
-              onClick={() => loginAuth(AUTH_CONNECTION.TWITTER)}
-            >
-              Login with X
-            </button>
-            <button
-              className="auth-secondary"
-              type="button"
-              disabled={waiting || !isInitialized}
-              onClick={() => login(WALLET_CONNECTORS.METAMASK)}
-            >
-              Login with MetaMask
-            </button>
-          </div>
-          {formError ? <p className="auth-error">{formError}</p> : null}
-          {initError ? <p className="auth-error">{initError.message || String(initError)}</p> : null}
-          {error ? (
-            <p className="auth-error">
-              {/invalid auth connection/i.test(error.message || '')
-                ? 'This login is not enabled on the Embedded Wallets dashboard. Turn it on under Social Connections, then try again.'
-                : error.message || String(error)}
-            </p>
-          ) : null}
-        </form>
+      <main className="cabinet">
+        <Nav />
+        <div className="account-empty">
+          <LoginModal inline />
+        </div>
       </main>
     );
   }
@@ -184,7 +109,7 @@ export default function Join() {
   }
 
   if (isFounder(address)) return <Navigate to="/" replace />;
-  if (!chainId) return <Navigate to="/face" replace />;
+  if (!chainId) return <Navigate to="/avatar" replace />;
   if (!getRole(address)) return <Navigate to="/role" replace />;
   return <Navigate to="/" replace />;
 }

@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:demo": "VITE_DEMO=1 vite --port 5506",
     "build": "vite build",
     "preview": "vite preview",
     "warehouse": "wrangler dev",
@@ -12,9 +13,12 @@
   "dependencies": {
     "@tanstack/react-query": "^5.90.2",
     "@web3auth/modal": "^11.3.0",
+    "qrcode-generator": "^1.5.2",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-router-dom": "^7.6.0",
+    "three": "^0.187.0",
+    "viem": "^2.57.10",
     "wagmi": "^3.0.1"
   },
   "devDependencies": {

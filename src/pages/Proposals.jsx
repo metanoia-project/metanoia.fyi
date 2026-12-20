@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import MemberGate, { useMember } from '../MemberGate.jsx';
+import { useMember } from '../MemberGate.jsx';
 import Nav from '../Nav.jsx';
 import { listProposals, statusOf, tally } from '../dao.js';
 
@@ -16,7 +16,7 @@ function List() {
           const status = statusOf(proposal, members);
           return (
             <li key={proposal.id}>
-              <Link className="proposal-row" to={`/proposals/${proposal.id}`}>
+              <Link className="proposal-row" to={`/vote/${proposal.id}`}>
                 <span>{proposal.title}</span>
                 <span className="soon">
                   {status} · For {counts.for} · Against {counts.against}
@@ -30,10 +30,7 @@ function List() {
   );
 }
 
+// Public: guests can read it, actions ask to sign in.
 export default function Proposals() {
-  return (
-    <MemberGate>
-      <List />
-    </MemberGate>
-  );
+  return <List />;
 }

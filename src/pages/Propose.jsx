@@ -29,7 +29,7 @@ function Form() {
   const [created, setCreated] = useState(null);
   const [error, setError] = useState('');
 
-  if (created) return <Navigate to={`/proposals/${created}`} replace />;
+  if (created) return <Navigate to={`/vote/${created}`} replace />;
 
   return (
     <main className="cabinet">
@@ -83,7 +83,7 @@ function Form() {
 
 export default function Propose() {
   return (
-    <MemberGate>
+    <MemberGate action="make a proposal">
       <Form />
     </MemberGate>
   );

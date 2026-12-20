@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="el" data-theme="dark" data-i18n-doc-title="page.anima">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Μετάνοια — Anima</title>
+<link rel="stylesheet" href="styles.css?v=20260620-nav-orbit">
+<script src="embed.js"></script>
+<link rel="stylesheet" href="embed.css">
+<script src="load-p5.js?v=20260620-clean"></script>
+<script src="i18n.js?v=20260620-nav-home"></script>
+<script src="mobile.js?v=20260620-clean"></script>
+</head>
+<body class="anima-page">
+<div id="bg"></div>
+<div id="anima-canvas-container" aria-hidden="true"></div>
+<div class="page">
+  <header data-particle-nav="true">
+    <div class="header-brand">
+      <a class="logo-placeholder" href="index.html" data-i18n-aria="logo.aria"></a>
+      <div class="header-brand-rest">
+        <div class="header-particle-mount" data-particle-logo></div>
+        <nav>
+          <a href="iacta.html" data-nav-href="iacta.html" data-i18n="nav.iacta">Iacta</a>
+          <a href="sonus.html" data-nav-href="sonus.html" data-i18n="nav.sonus">Sonus</a>
+          <a href="anima.html" data-nav-href="anima.html" data-i18n="nav.anima">Anima</a>
+        </nav>
+      </div>
+    </div>
+</header>
+</div>
+
+<!-- Post Modal -->
+<div id="post-modal" class="modal" aria-hidden="true">
+  <div class="modal-content manifesto-modal-content" role="dialog" aria-modal="true" aria-labelledby="post-title">
+    <button type="button" class="modal-close" data-close-post data-i18n-aria="anima.close">×</button>
+    <h2 class="manifesto-full-title" id="post-title">—</h2>
+    <div class="manifesto-body" id="post-body"></div>
+  </div>
+</div>
+
+<script src="shared.js?v=20260620-scroll-hint2"></script>
+<script src="particle-logo-header.js?v=20260925-half-n"></script>
+<script src="bratislava-post.js?v=20260620-clean"></script>
+<script src="anima-firegl.js?v=20260620-clean"></script>
+</body>
+</html>

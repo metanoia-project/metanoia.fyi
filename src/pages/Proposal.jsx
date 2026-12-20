@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import MemberGate, { useMember } from '../MemberGate.jsx';
+import { SignInLink, useMember } from '../MemberGate.jsx';
 import Nav from '../Nav.jsx';
 import {
   deleteProposal,
@@ -17,12 +17,12 @@ import {
 
 function Card() {
   const { id } = useParams();
-  const { address, members } = useMember();
+  const { address, members, canAct } = useMember();
   const [nonce, setNonce] = useState(0);
   const [deleted, setDeleted] = useState(false);
   const proposal = useMemo(() => getProposal(id), [id, nonce]);
 
-  if (deleted || !proposal) return <Navigate to="/proposals" replace />;
+  if (deleted || !proposal) return <Navigate to="/vote" replace />;
 
   const counts = tally(proposal);
   const status = statusOf(proposal, members ?? 0);
@@ -69,7 +69,8 @@ function Card() {
         Majority For {counts.for} Against {counts.against} Abstain {counts.abstain}
         {hasMajority ? ' met' : ''}
       </p>
-      {open ? (
+      {open && !canAct ? <SignInLink>Sign in to vote</SignInLink> : null}
+      {open && canAct ? (
         <div className="vote-row">
           {['for', 'against', 'abstain'].map((choice) => (
             <button
@@ -122,17 +123,14 @@ function Card() {
           Delete
         </button>
       ) : null}
-      <Link className="join" to="/proposals">
+      <Link className="join" to="/vote">
         Proposals
       </Link>
     </main>
   );
 }
 
+// Public: guests can read it, actions ask to sign in.
 export default function Proposal() {
-  return (
-    <MemberGate>
-      <Card />
-    </MemberGate>
-  );
+  return <Card />;
 }

@@ -9,6 +9,7 @@ import {
   paint,
   paletteFor,
   selectedOf,
+  bottomsRequired,
 } from './avatar.js';
 
 function Swatches({ colors, value, onPick }) {
@@ -29,8 +30,11 @@ function Swatches({ colors, value, onPick }) {
   );
 }
 
+// Groups that only pick a colour (no options to choose from).
+const COLOR_ONLY = new Set(['bg', 'skin', 'glassesFrame', 'glassesLens', 'print']);
+
 function summaryOf(group, options, selected) {
-  if (group.id === 'bg' || group.id === 'skin' || group.id === 'glassesFrame' || group.id === 'glassesLens') {
+  if (COLOR_ONLY.has(group.id)) {
     return '';
   }
   if (!selected) return '—';
@@ -42,22 +46,16 @@ function visibleGroups(traits) {
     const options = optionsFor(group, traits);
     if (group.optional && options.length === 0 && group.id !== 'bg') return [];
     if ((group.id === 'glassesFrame' || group.id === 'glassesLens') && !traits.glasses) return [];
+    if (group.id === 'print' && !colorOf(group, traits)) return [];
     const selected = selectedOf(group, traits);
     const color = colorOf(group, traits);
     const palette = paletteFor(group, traits);
     const showSelect =
-      group.id !== 'skin' &&
-      group.id !== 'bg' &&
-      group.id !== 'glassesFrame' &&
-      group.id !== 'glassesLens' &&
+      !COLOR_ONLY.has(group.id) &&
       (options.length > 0 || group.optional);
     const showColor =
       Boolean(palette) &&
-      (group.id === 'skin' ||
-        group.id === 'bg' ||
-        group.id === 'glassesFrame' ||
-        group.id === 'glassesLens' ||
-        (selected && color));
+      (COLOR_ONLY.has(group.id) || (selected && color));
     return [
       {
         group,
@@ -74,13 +72,13 @@ function visibleGroups(traits) {
   });
 }
 
-function GroupControls({ row, setTraits }) {
+function GroupControls({ row, traits, setTraits }) {
   const { group, options, selected, color, palette, showSelect, showColor } = row;
   return (
     <>
       {showSelect ? (
         <div className="avatar-chips">
-          {group.optional && group.id !== 'topsStyle' && group.id !== 'shave' ? (
+          {group.optional && group.id !== 'topsStyle' && group.id !== 'shave' && !(group.id === 'pants' && bottomsRequired(traits)) ? (
             <button
               type="button"
               className={!selected ? 'is-on' : ''}
@@ -112,6 +110,27 @@ function GroupControls({ row, setTraits }) {
   );
 }
 
+const CHANCE = { beard: 0.35, mustache: 0.3, glasses: 0.35, cig: 0.1, socks: 0.4, hair: 0.92, tops: 0.95, pants: 0.95, shoes: 0.9, string: 1, yoyo: 1 };
+const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
+
+// A random look: every group gets a random option (optional ones are sometimes left off) and colour.
+function randomLook(start) {
+  let t = start;
+  for (const group of GROUPS) {
+    if ((group.id === 'glassesFrame' || group.id === 'glassesLens') && !t.glasses) continue;
+    if (group.id === 'print' && !colorOf(group, t)) continue;
+    const options = COLOR_ONLY.has(group.id) ? [] : optionsFor(group, t);
+    if (options.length) {
+      const keep = !group.optional || group.id === 'topsStyle' || group.id === 'shave' || Math.random() < (CHANCE[group.id] ?? 0.8);
+      t = applyPick(t, group.id, keep ? pickOne(options).id : null);
+    }
+    const palette = paletteFor(group, t);
+    const colorable = COLOR_ONLY.has(group.id) || colorOf(group, t);
+    if (palette && colorable && PALETTES[palette]) t = applyColor(t, group.id, pickOne(PALETTES[palette]));
+  }
+  return t;
+}
+
 export default function AvatarStudio({ traits, setTraits, error }) {
   const canvasRef = useRef(null);
   const [openId, setOpenId] = useState('bg');
@@ -123,7 +142,12 @@ export default function AvatarStudio({ traits, setTraits, error }) {
 
   return (
     <div className="avatar-stage">
-      <canvas ref={canvasRef} className="avatar-canvas" width="512" height="512" />
+      <div className="avatar-view">
+        <canvas ref={canvasRef} className="avatar-canvas" width="512" height="512" />
+        <button type="button" className="avatar-random" onClick={() => setTraits((prev) => randomLook(prev))}>
+          Random
+        </button>
+      </div>
       <div className="avatar-menu">
         <div className="avatar-layers">
           {rows.map((row) => {
@@ -149,7 +173,7 @@ export default function AvatarStudio({ traits, setTraits, error }) {
                 </button>
                 <div className="avatar-group-body" inert={!open}>
                   <div className="avatar-group-body-inner">
-                    <GroupControls row={row} setTraits={setTraits} />
+                    <GroupControls row={row} traits={traits} setTraits={setTraits} />
                   </div>
                 </div>
               </section>
