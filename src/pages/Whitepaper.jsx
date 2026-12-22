@@ -2,7 +2,7 @@
 // Text lives in SECTIONS so it is easy to edit; each item is a paragraph or a list.
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { WP_RU } from '../docsRu.js';
+import { WP_PLAIN, WP_RU } from '../docsRu.js';
 import { getLang, setLang } from '../lang.js';
 import ProtocolShell from '../ProtocolShell.jsx';
 import { DIAGRAMS } from '../whitepaperDiagrams.js';
@@ -125,16 +125,32 @@ const SECTIONS = [
 
 export default function Whitepaper() {
   const [lang, setL] = useState(getLang());
+  const [plain, setPlain] = useState(false);
   const ru = lang === 'ru';
-  const sections = ru ? WP_RU.sections : SECTIONS;
-  const compare = ru ? WP_RU.compare : COMPARE;
+  const doc = plain ? WP_PLAIN : ru ? WP_RU : null;
+  const sections = doc ? doc.sections : SECTIONS;
+  const compare = doc ? doc.compare : COMPARE;
+  const pick = (l, k) => {
+    setLang(l);
+    setL(l);
+    setPlain(k);
+  };
+  const mode = plain ? 'plain' : lang;
   const switcher = (
-    <button type="button" className="pr-btn" onClick={() => { const n = ru ? 'en' : 'ru'; setLang(n); setL(n); }}>
-      {ru ? 'EN' : 'RU'}
-    </button>
+    <span style={{ display: 'inline-flex', gap: 6 }}>
+      {[
+        ['en', 'EN', () => pick('en', false)],
+        ['ru', 'RU', () => pick('ru', false)],
+        ['plain', 'Просто', () => pick('ru', true)],
+      ].map(([id, label, on]) => (
+        <button key={id} type="button" className="pr-btn" aria-pressed={mode === id} style={mode === id ? { opacity: 1, fontWeight: 700 } : { opacity: 0.55 }} onClick={on}>
+          {label}
+        </button>
+      ))}
+    </span>
   );
   return (
-    <ProtocolShell title={ru ? 'Whitepaper' : 'Whitepaper'} lead={ru ? WP_RU.lead : 'What Metanoia is and how it works, in plain words.'} action={switcher}>
+    <ProtocolShell title="Whitepaper" lead={doc ? doc.lead : 'What Metanoia is and how it works, in plain words.'} action={switcher}>
       <nav className="pr-toc" aria-label="Contents">
         {sections.map((s, i) => (
           <a key={s.id} href={`#${s.id}`}>
@@ -187,7 +203,7 @@ export default function Whitepaper() {
           </section>
         ))}
         <p>
-          {ru ? WP_RU.more : 'How decisions work in practice: '}
+          {doc ? doc.more : 'How decisions work in practice: '}
           <Link to="/protocol">Protocol</Link>.
         </p>
       </article>

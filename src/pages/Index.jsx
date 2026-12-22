@@ -21,9 +21,16 @@ import { starterRoom } from '../roomStarter.js';
 function ProfileRoom({ owner }) {
   const [state, setState] = useState({ owner: null, room: null });
   useEffect(() => {
-    if (!owner || DEMO) return undefined;
+    if (!owner) return undefined;
     let live = true;
     const starter = () => starterRoom().then((r) => live && setState({ owner, room: JSON.parse(roomLayout(r)) }));
+    // Demo member: no saved room anywhere, show the furnished starter room.
+    if (DEMO) {
+      starter().catch(() => {});
+      return () => {
+        live = false;
+      };
+    }
     readRoom(owner)
       .then(({ room }) => (room ? live && setState({ owner, room }) : starter()))
       .catch(() => starter());
@@ -32,7 +39,7 @@ function ProfileRoom({ owner }) {
     };
   }, [owner]);
   const loaded = state.owner === owner;
-  if (!loaded && !DEMO) return <p className="soon">…</p>;
+  if (!loaded) return <p className="soon">…</p>;
   return (
     <section className="profile-room profile-room-only">
       <RoomView layout={state.room || {}} owner={owner} menu />

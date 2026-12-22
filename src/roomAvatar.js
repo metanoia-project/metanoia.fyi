@@ -5,7 +5,8 @@
 
 import { avatarFrames, normalize } from './avatar.js';
 import { ownerTraits } from './ownerTraits.js';
-import { readFaceId, readTokenImage } from './faceChain.js';
+import { localTokenPng, readFaceId, readTokenImage } from './faceChain.js';
+import { DEMO } from './demo.js';
 import { putSprite, sprite } from './roomArt.js';
 import { setAvatarSprite } from './roomItems.js';
 import { poseSet, posable, sitFrame, SIT_ANCHOR } from './avatarPoses.js';
@@ -62,8 +63,9 @@ async function tokenAvatar(address) {
   if (tokens.has(key)) return tokens.get(key);
   let name = null;
   try {
-    const id = await readFaceId(address);
-    const url = id ? await readTokenImage(id) : null;
+    // Demo member (npm run dev:demo): wears FACE #2 from public/nft, no chain read.
+    const id = DEMO ? 2 : await readFaceId(address);
+    const url = DEMO ? localTokenPng(id) : id ? await readTokenImage(id) : null;
     if (url) {
       const img = await loadImg(url);
       const c = document.createElement('canvas');
