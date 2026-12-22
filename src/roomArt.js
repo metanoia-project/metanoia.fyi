@@ -129,6 +129,8 @@ function loadOne(path) {
   }
   const p = new Promise((resolve) => {
     const img = new Image();
+    // Art from another host (R2 in production) must allow reading its pixels.
+    if (/^https?:/.test(artUrl(path.split('#')[0]))) img.crossOrigin = 'anonymous';
     img.onload = () => {
       // path#width@index: frame index of a sheet of frames width px wide.
       const [frame, index] = (path.split('#')[1] || '').split('@').map(Number);
